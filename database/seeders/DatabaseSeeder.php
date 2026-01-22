@@ -18,8 +18,14 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Admin Sierra',
+            'email' => 'admin@sierra.com',
+            'password' => bcrypt('password')
         ]);
+        
+        $this->call(AssetGalonSeeder::class);
+        $this->call(KemasanMasukSeeder::class);
+        $this->call(KemasanKeluarSeeder::class);
+        $this->call(GalonMasukSeeder::class);
     }
 }

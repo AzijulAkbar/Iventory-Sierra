@@ -1,0 +1,55 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use App\Models\KemasanMasuk;
+
+class KemasanMasukSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $data = [
+            ['tanggal' => '2025-10-10', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 10, 'harga_exc_ppn' => 280730, 'ppn' => 30880, 'harga_inc_ppn' => 311610, 'total' => 311610],
+            ['tanggal' => '2025-10-10', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol premium 350ml', 'isi_pcs' => 24, 'satuan_dus' => 10, 'harga_exc_ppn' => 290990, 'ppn' => 32009, 'harga_inc_ppn' => 322999, 'total' => 634609],
+            ['tanggal' => '2025-10-10', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 1500ml', 'isi_pcs' => 12, 'satuan_dus' => 10, 'harga_exc_ppn' => 285000, 'ppn' => 31350, 'harga_inc_ppn' => 316350, 'total' => 950959],
+            ['tanggal' => '2025-10-14', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 15, 'harga_exc_ppn' => 421095, 'ppn' => 46320, 'harga_inc_ppn' => 467415, 'total' => 1418375],
+            ['tanggal' => '2025-10-14', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic Cup 220ml', 'isi_pcs' => 48, 'satuan_dus' => 25, 'harga_exc_ppn' => 370175, 'ppn' => 40719, 'harga_inc_ppn' => 410894, 'total' => 1829269],
+            ['tanggal' => '2025-10-14', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 25, 'harga_exc_ppn' => 344600, 'ppn' => 37906, 'harga_inc_ppn' => 382506, 'total' => 2211775],
+            ['tanggal' => '2025-10-14', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 50, 'harga_exc_ppn' => 689200, 'ppn' => 75812, 'harga_inc_ppn' => 765012, 'total' => 2976787],
+            ['tanggal' => '2025-10-22', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 25, 'harga_exc_ppn' => 701825, 'ppn' => 77201, 'harga_inc_ppn' => 779026, 'total' => 3755813],
+            ['tanggal' => '2025-10-22', 'nama_pengirim' => 'Ridha Rachdhlana', 'nama_penerima' => 'Geusan', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 15, 'harga_exc_ppn' => 206760, 'ppn' => 22744, 'harga_inc_ppn' => 229504, 'total' => 3985316],
+            ['tanggal' => '2025-11-04', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 50, 'harga_exc_ppn' => 1403650, 'ppn' => 154402, 'harga_inc_ppn' => 1558052, 'total' => 9528684],
+            ['tanggal' => '2025-11-04', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol premium 350ml', 'isi_pcs' => 24, 'satuan_dus' => 10, 'harga_exc_ppn' => 290990, 'ppn' => 32009, 'harga_inc_ppn' => 322999, 'total' => 9851683],
+            ['tanggal' => '2025-11-04', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic Cup 220ml', 'isi_pcs' => 48, 'satuan_dus' => 37, 'harga_exc_ppn' => 547859, 'ppn' => 60264, 'harga_inc_ppn' => 608123, 'total' => 10459806],
+            ['tanggal' => '2025-11-21', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic Cup 220ml', 'isi_pcs' => 48, 'satuan_dus' => 17, 'harga_exc_ppn' => 251719, 'ppn' => 27689, 'harga_inc_ppn' => 279408, 'total' => 10739214],
+            ['tanggal' => '2025-11-21', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol premium 350ml', 'isi_pcs' => 24, 'satuan_dus' => 20, 'harga_exc_ppn' => 581980, 'ppn' => 64018, 'harga_inc_ppn' => 645998, 'total' => 11385212],
+            ['tanggal' => '2025-11-21', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 10, 'harga_exc_ppn' => 137840, 'ppn' => 15162, 'harga_inc_ppn' => 153002, 'total' => 11538215],
+            ['tanggal' => '2025-11-21', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 50, 'harga_exc_ppn' => 1403650, 'ppn' => 154402, 'harga_inc_ppn' => 1558052, 'total' => 13096266],
+            ['tanggal' => '2025-11-28', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 15, 'harga_exc_ppn' => 421095, 'ppn' => 46320, 'harga_inc_ppn' => 467415, 'total' => 13563682],
+            ['tanggal' => '2025-11-28', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic Cup 220ml', 'isi_pcs' => 48, 'satuan_dus' => 6, 'harga_exc_ppn' => 88842, 'ppn' => 9773, 'harga_inc_ppn' => 98615, 'total' => 13662296],
+            ['tanggal' => '2025-11-28', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 8, 'harga_exc_ppn' => 110272, 'ppn' => 12130, 'harga_inc_ppn' => 122402, 'total' => 13784698],
+            ['tanggal' => '2025-12-17', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 15, 'harga_exc_ppn' => 421095, 'ppn' => 46320, 'harga_inc_ppn' => 467415, 'total' => 14252114],
+            ['tanggal' => '2025-12-17', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic Cup 220ml', 'isi_pcs' => 48, 'satuan_dus' => 12, 'harga_exc_ppn' => 177684, 'ppn' => 19545, 'harga_inc_ppn' => 197229, 'total' => 14449343],
+            ['tanggal' => '2025-12-17', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 8, 'harga_exc_ppn' => 110272, 'ppn' => 12130, 'harga_inc_ppn' => 122402, 'total' => 14571745],
+            ['tanggal' => '2025-12-17', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol premium 350ml', 'isi_pcs' => 24, 'satuan_dus' => 7, 'harga_exc_ppn' => 203693, 'ppn' => 22406, 'harga_inc_ppn' => 226099, 'total' => 14797844],
+            ['tanggal' => '2025-12-18', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 105, 'harga_exc_ppn' => 1447320, 'ppn' => 159205, 'harga_inc_ppn' => 1606525, 'total' => 16404369],
+            ['tanggal' => '2025-12-20', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 50, 'harga_exc_ppn' => 1403650, 'ppn' => 154402, 'harga_inc_ppn' => 1558052, 'total' => 17962421],
+            ['tanggal' => '2025-12-20', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic Cup 220ml', 'isi_pcs' => 48, 'satuan_dus' => 25, 'harga_exc_ppn' => 370175, 'ppn' => 40719, 'harga_inc_ppn' => 410894, 'total' => 18373315],
+            ['tanggal' => '2025-12-20', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol compact 220ml', 'isi_pcs' => 24, 'satuan_dus' => 80, 'harga_exc_ppn' => 1102720, 'ppn' => 121299, 'harga_inc_ppn' => 1224019, 'total' => 19597334],
+            ['tanggal' => '2026-01-10', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic Cup 220ml', 'isi_pcs' => 48, 'satuan_dus' => 8, 'harga_exc_ppn' => 118456, 'ppn' => 13030, 'harga_inc_ppn' => 131486, 'total' => 24317437],
+            ['tanggal' => '2026-01-10', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Botol premium 350ml', 'isi_pcs' => 24, 'satuan_dus' => 9, 'harga_exc_ppn' => 261891, 'ppn' => 28808, 'harga_inc_ppn' => 290699, 'total' => 24608136],
+            ['tanggal' => '2026-01-10', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 4, 'harga_exc_ppn' => 112292, 'ppn' => 12352, 'harga_inc_ppn' => 124644, 'total' => 24732780],
+            ['tanggal' => '2026-01-10', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 1500ml', 'isi_pcs' => 24, 'satuan_dus' => 3, 'harga_exc_ppn' => 85500, 'ppn' => 9405, 'harga_inc_ppn' => 94905, 'total' => 24827685],
+            ['tanggal' => '2026-01-15', 'nama_pengirim' => 'Rifan Hidayat', 'nama_penerima' => 'Indra', 'kebutuhan_peruntukan' => 'Kantor PT.INTI Moch.Toha', 'deskripsi_barang' => 'Classic botol 600ml', 'isi_pcs' => 24, 'satuan_dus' => 15, 'harga_exc_ppn' => 421095, 'ppn' => 46320, 'harga_inc_ppn' => 467415, 'total' => 25295101],
+        ];
+        
+        foreach ($data as $item) {
+            KemasanMasuk::create($item);
+        }
+    }
+}
