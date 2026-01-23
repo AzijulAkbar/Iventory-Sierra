@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Sierra Inventory System 2025')</title>
+    <title>@yield('title', 'Sierra Inventory System')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
         <aside id="sidebar" class="w-72 bg-slate-900 text-white fixed lg:sticky top-0 h-screen overflow-y-auto z-50 closed lg:block">
             <div class="p-8 flex justify-between items-center">
                 <div>
-                    <h1 class="text-2xl font-black tracking-tighter">SIERRA <span class="text-blue-500">2025</span></h1>
+                    <h1 class="text-2xl font-black tracking-tighter">DATA <span class="text-blue-500">SIERRA</span></h1>
                     <p class="text-[10px] text-slate-500 mt-1 uppercase tracking-[0.2em]">Management System</p>
                 </div>
                 <button onclick="toggleSidebar()" class="lg:hidden text-slate-400"><i class="fas fa-times"></i></button>

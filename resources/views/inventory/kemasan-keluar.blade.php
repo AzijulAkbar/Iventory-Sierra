@@ -26,9 +26,24 @@
     </div>
 </div>
 
-<div class="flex justify-end mb-6">
-    <button class="bg-orange-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-orange-700 shadow-lg shadow-orange-100 transition">
-        <i class="fas fa-minus mr-2"></i> Input Keluar
+@if(session('success'))
+<div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl mb-6">
+    <p class="font-semibold">{{ session('success') }}</p>
+</div>
+@endif
+
+@if(session('error'))
+<div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-xl mb-6">
+    <p class="font-semibold">{{ session('error') }}</p>
+</div>
+@endif
+
+<div class="flex justify-end gap-3 mb-6">
+    <button onclick="openModalProfit()" class="bg-green-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-green-700 shadow-lg shadow-green-100 transition">
+        <i class="fas fa-chart-line mr-2"></i> Input Profit
+    </button>
+    <button onclick="openModalNonProfit()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition">
+        <i class="fas fa-hand-holding-heart mr-2"></i> Input Non-Profit
     </button>
 </div>
 
@@ -69,6 +84,7 @@
                                 <th class="p-5">PPN</th>
                                 <th class="p-5 font-bold text-slate-900">Harga Inc PPN</th>
                                 <th class="p-5 text-center">TYPE</th>
+                                <th class="p-5 text-center">AKSI</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -91,11 +107,24 @@
                                             <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-[10px] font-bold">NON-PROFIT</span>
                                         @endif
                                     </td>
+                                    <td class="p-5 text-center">
+                                        <button onclick="editItem({{ $item->id }}, '{{ $item->tanggal->format('Y-m-d') }}', '{{ $item->nama_pengirim }}', '{{ $item->nama_penerima }}', '{{ $item->kebutuhan_peruntukan }}', '{{ $item->deskripsi_barang }}', {{ $item->isi_pcs }}, {{ $item->satuan_dus }})" class="text-orange-600 hover:text-orange-800 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ route('kemasan-keluar.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:text-red-800">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @endforeach
                             <tr class="bg-orange-50 font-bold text-orange-900">
                                 <td colspan="9" class="p-5 text-right">TOTAL BULAN {{ strtoupper($month) }}</td>
                                 <td class="p-5 font-mono">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
+                                <td class="p-5"></td>
                                 <td class="p-5"></td>
                             </tr>
                         </tbody>
@@ -106,10 +135,243 @@
     @endforeach
 </div>
 
+<!-- Modal Form -->
+<div id="formModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-3xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <h3 id="modalTitle" class="text-2xl font-black mb-6">Tambah Data Kemasan Keluar</h3>
+        <form id="dataForm" method="POST" action="{{ route('kemasan-keluar.store') }}">
+            @csrf
+            <input type="hidden" id="formMethod" name="_method" value="">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Tanggal</label>
+                    <input type="date" name="tanggal" id="tanggal" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Pengirim</label>
+                    <input type="text" name="nama_pengirim" id="nama_pengirim" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Penerima</label>
+                    <input type="text" name="nama_penerima" id="nama_penerima" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                    <select name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required onchange="updateProductOptions()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                        <option value="">Pilih Kategori</option>
+                        <option value="Koperasi INTI">Koperasi INTI</option>
+                        <option value="Corporate Secretary">Corporate Secretary</option>
+                        <option value="Grosir">Grosir</option>
+                        <option value="DKM Mesjid INTI">DKM Mesjid INTI</option>
+                        <option value="MBIP">MBIP</option>
+                        <option value="ITERA">ITERA</option>
+                        <option value="Kegiatan seminar kampus UKRI">Kegiatan seminar kampus UKRI</option>
+                    </select>
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
+                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                        <option value="">Pilih Barang</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Isi (Pcs)</label>
+                    <div class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 font-bold text-slate-700" id="isi_pcs_display">-</div>
+                    <input type="hidden" name="isi_pcs" id="isi_pcs">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Satuan (Dus)</label>
+                    <input type="number" name="satuan_dus" id="satuan_dus" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-orange-50 rounded-xl">
+                <p class="text-sm font-bold text-slate-700 mb-2">Perhitungan Otomatis (PPN 11%)</p>
+                <div class="grid grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <span class="text-slate-600">Harga Exc PPN:</span>
+                        <p id="preview_exc" class="font-bold text-orange-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">PPN:</span>
+                        <p id="preview_ppn" class="font-bold text-orange-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">Harga Inc PPN:</span>
+                        <p id="preview_inc" class="font-bold text-orange-700">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-6">
+                <button type="button" onclick="closeModal()" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-300 transition">
+                    Batal
+                </button>
+                <button type="submit" class="flex-1 bg-orange-600 text-white py-3 rounded-xl font-bold hover:bg-orange-700 transition">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+const profitPrices = {
+    'Koperasi INTI': {
+        'Classic Cup 220ml': 16396,
+        'Botol compact 220ml': 16216,
+        'Botol premium 350ml': 32432,
+        'Classic botol 600ml': 31532,
+        'Classic botol 1500ml': 31982
+    },
+    'Corporate Secretary': {
+        'Botol compact 220ml': 38000,
+        'Botol premium 350ml': 38000
+    },
+    'Grosir': {
+        'Botol compact 220ml': 17117,
+        'Botol premium 350ml': 32432,
+        'Classic botol 600ml': 31500
+    }
+};
+
+const nonProfitPrices = {
+    'Classic Cup 220ml': 14807,
+    'Botol compact 220ml': 13784,
+    'Botol premium 350ml': 29099,
+    'Classic botol 600ml': 28073,
+    'Classic botol 1500ml': 28500
+};
+
+const isiPcs = {
+    'Classic Cup 220ml': 48,
+    'Botol compact 220ml': 24,
+    'Botol premium 350ml': 24,
+    'Classic botol 600ml': 24,
+    'Classic botol 1500ml': 12
+};
+
 function toggleMonth(id) {
-    const element = document.getElementById(id);
-    element.classList.toggle('hidden');
+    document.getElementById(id).classList.toggle('hidden');
+}
+
+function openModalProfit() {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Tambah Data Kemasan Keluar - PROFIT';
+    document.getElementById('dataForm').action = '{{ route("kemasan-keluar.store") }}';
+    document.getElementById('formMethod').value = '';
+    document.getElementById('dataForm').reset();
+    
+    const select = document.getElementById('kebutuhan_peruntukan');
+    select.innerHTML = '<option value="">Pilih Kategori</option>' +
+        '<option value="Koperasi INTI">Koperasi INTI</option>' +
+        '<option value="Corporate Secretary">Corporate Secretary</option>' +
+        '<option value="Grosir">Grosir</option>';
+    document.getElementById('deskripsi_barang').innerHTML = '<option value="">Pilih Barang</option>';
+    document.getElementById('isi_pcs_display').textContent = '-';
+    document.getElementById('preview_exc').textContent = 'Rp 0';
+    document.getElementById('preview_ppn').textContent = 'Rp 0';
+    document.getElementById('preview_inc').textContent = 'Rp 0';
+}
+
+function openModalNonProfit() {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Tambah Data Kemasan Keluar - NON-PROFIT';
+    document.getElementById('dataForm').action = '{{ route("kemasan-keluar.store") }}';
+    document.getElementById('formMethod').value = '';
+    document.getElementById('dataForm').reset();
+    
+    const select = document.getElementById('kebutuhan_peruntukan');
+    select.innerHTML = '<option value="">Pilih Kategori</option>' +
+        '<option value="DKM Mesjid INTI">DKM Mesjid INTI</option>' +
+        '<option value="MBIP">MBIP</option>' +
+        '<option value="ITERA">ITERA</option>' +
+        '<option value="Kegiatan seminar kampus UKRI">Kegiatan seminar kampus UKRI</option>';
+    document.getElementById('deskripsi_barang').innerHTML = '<option value="">Pilih Barang</option>';
+    document.getElementById('isi_pcs_display').textContent = '-';
+    document.getElementById('preview_exc').textContent = 'Rp 0';
+    document.getElementById('preview_ppn').textContent = 'Rp 0';
+    document.getElementById('preview_inc').textContent = 'Rp 0';
+}
+
+function closeModal() {
+    document.getElementById('formModal').classList.add('hidden');
+}
+
+function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satuan) {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Edit Data Kemasan Keluar';
+    document.getElementById('dataForm').action = '/kemasan-keluar/' + id;
+    document.getElementById('formMethod').value = 'PUT';
+    
+    document.getElementById('tanggal').value = tanggal;
+    document.getElementById('nama_pengirim').value = pengirim;
+    document.getElementById('nama_penerima').value = penerima;
+    document.getElementById('kebutuhan_peruntukan').value = kebutuhan;
+    document.getElementById('isi_pcs').value = isi;
+    document.getElementById('satuan_dus').value = satuan;
+    
+    updateProductOptions();
+    setTimeout(() => {
+        document.getElementById('deskripsi_barang').value = barang;
+        calculatePrice();
+    }, 100);
+}
+
+function updateProductOptions() {
+    const kategori = document.getElementById('kebutuhan_peruntukan').value;
+    const barangSelect = document.getElementById('deskripsi_barang');
+    barangSelect.innerHTML = '<option value="">Pilih Barang</option>';
+    
+    const nonProfitCategories = ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'];
+    
+    if (nonProfitCategories.includes(kategori)) {
+        Object.keys(nonProfitPrices).forEach(item => {
+            barangSelect.innerHTML += `<option value="${item}">${item}</option>`;
+        });
+    } else if (profitPrices[kategori]) {
+        Object.keys(profitPrices[kategori]).forEach(item => {
+            barangSelect.innerHTML += `<option value="${item}">${item}</option>`;
+        });
+    }
+    document.getElementById('isi_pcs').value = '';
+    document.getElementById('isi_pcs_display').textContent = '-';
+}
+
+function calculatePrice() {
+    const kategori = document.getElementById('kebutuhan_peruntukan').value;
+    const barang = document.getElementById('deskripsi_barang').value;
+    const satuan = parseInt(document.getElementById('satuan_dus').value) || 0;
+    
+    if (barang) {
+        const isi = isiPcs[barang] || '';
+        document.getElementById('isi_pcs').value = isi;
+        document.getElementById('isi_pcs_display').textContent = isi ? isi + ' pcs' : '-';
+    }
+    
+    if (barang && satuan > 0) {
+        const nonProfitCategories = ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'];
+        let basePrice = 0;
+        
+        if (nonProfitCategories.includes(kategori)) {
+            basePrice = nonProfitPrices[barang] || 0;
+        } else if (profitPrices[kategori] && profitPrices[kategori][barang]) {
+            basePrice = profitPrices[kategori][barang];
+        }
+        
+        const totalExc = basePrice * satuan;
+        const ppn = Math.round(totalExc * 0.11);
+        const totalInc = totalExc + ppn;
+        
+        document.getElementById('preview_exc').textContent = 'Rp ' + totalExc.toLocaleString('id-ID');
+        document.getElementById('preview_ppn').textContent = 'Rp ' + ppn.toLocaleString('id-ID');
+        document.getElementById('preview_inc').textContent = 'Rp ' + totalInc.toLocaleString('id-ID');
+    } else {
+        document.getElementById('preview_exc').textContent = 'Rp 0';
+        document.getElementById('preview_ppn').textContent = 'Rp 0';
+        document.getElementById('preview_inc').textContent = 'Rp 0';
+    }
 }
 </script>
 @endsection

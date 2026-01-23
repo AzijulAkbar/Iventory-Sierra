@@ -10,6 +10,12 @@
     </div>
 </div>
 
+@if(session('success'))
+<div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl mb-6">
+    <p class="font-semibold">{{ session('success') }}</p>
+</div>
+@endif
+
 <!-- Total Keseluruhan Card -->
 <div class="glass-card rounded-3xl p-6 border-l-4 border-blue-500 mb-6">
     <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">Total Keseluruhan</p>
@@ -17,7 +23,7 @@
 </div>
 
 <div class="flex justify-end mb-6">
-    <button class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
+    <button onclick="openModal()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
         <i class="fas fa-plus mr-2"></i> Input Masuk
     </button>
 </div>
@@ -59,6 +65,7 @@
                                 <th class="p-5">PPN</th>
                                 <th class="p-5 font-bold text-slate-900">Harga Inc PPN</th>
                                 <th class="p-5 font-bold text-slate-900">TOTAL</th>
+                                <th class="p-5 text-center">AKSI</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -75,11 +82,24 @@
                                     <td class="p-5 font-mono">Rp {{ number_format($item->ppn, 0, ',', '.') }}</td>
                                     <td class="p-5 font-bold text-blue-700">Rp {{ number_format($item->harga_inc_ppn, 0, ',', '.') }}</td>
                                     <td class="p-5 font-bold text-blue-700">Rp {{ number_format($item->total, 0, ',', '.') }}</td>
+                                    <td class="p-5 text-center">
+                                        <button onclick="editItem({{ $item->id }}, '{{ $item->tanggal->format('Y-m-d') }}', '{{ $item->nama_pengirim }}', '{{ $item->nama_penerima }}', '{{ $item->kebutuhan_peruntukan }}', '{{ $item->deskripsi_barang }}', {{ $item->isi_pcs }}, {{ $item->satuan_dus }})" class="text-blue-600 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ route('kemasan-masuk.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:text-red-800">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @endforeach
                             <tr class="bg-blue-50 font-bold text-blue-900">
                                 <td colspan="10" class="p-5 text-right">TOTAL BULAN {{ strtoupper($month) }}</td>
                                 <td class="p-5 font-mono">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
+                                <td></td>
                             </tr>
                         </tbody>
                     </table>
@@ -89,10 +109,164 @@
     @endforeach
 </div>
 
+<!-- Modal Form -->
+<div id="formModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-3xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <h3 id="modalTitle" class="text-2xl font-black mb-6">Tambah Data Kemasan Masuk</h3>
+        <form id="dataForm" method="POST" action="{{ route('kemasan-masuk.store') }}">
+            @csrf
+            <input type="hidden" id="formMethod" name="_method" value="">
+            <input type="hidden" id="formId" value="">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Tanggal</label>
+                    <input type="date" name="tanggal" id="tanggal" required min="{{ date('Y-m-d') }}" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Pengirim</label>
+                    <input type="text" name="nama_pengirim" id="nama_pengirim" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Penerima</label>
+                    <input type="text" name="nama_penerima" id="nama_penerima" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                    <input type="text" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
+                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="">Pilih Barang</option>
+                        <option value="Classic Cup 220ml">Classic Cup 220ml</option>
+                        <option value="Botol compact 220ml">Botol compact 220ml</option>
+                        <option value="Botol premium 350ml">Botol premium 350ml</option>
+                        <option value="Classic botol 600ml">Classic botol 600ml</option>
+                        <option value="Classic botol 1500ml">Classic botol 1500ml</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Isi (Pcs)</label>
+                    <div class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 font-bold text-slate-700" id="isi_pcs_display">-</div>
+                    <input type="hidden" name="isi_pcs" id="isi_pcs">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Satuan (Dus)</label>
+                    <input type="number" name="satuan_dus" id="satuan_dus" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                <p class="text-sm font-bold text-slate-700 mb-2">Perhitungan Otomatis (PPN 11%)</p>
+                <div class="grid grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <span class="text-slate-600">Harga Exc PPN:</span>
+                        <p id="preview_exc" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">PPN:</span>
+                        <p id="preview_ppn" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">Harga Inc PPN:</span>
+                        <p id="preview_inc" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-6">
+                <button type="button" onclick="closeModal()" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-300 transition">
+                    Batal
+                </button>
+                <button type="submit" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+const prices = {
+    'Classic Cup 220ml': 14807,
+    'Botol compact 220ml': 13784,
+    'Botol premium 350ml': 29099,
+    'Classic botol 600ml': 28073,
+    'Classic botol 1500ml': 28500
+};
+
+const isiPcs = {
+    'Classic Cup 220ml': 48,
+    'Botol compact 220ml': 24,
+    'Botol premium 350ml': 24,
+    'Classic botol 600ml': 24,
+    'Classic botol 1500ml': 12
+};
+
 function toggleMonth(id) {
-    const element = document.getElementById(id);
-    element.classList.toggle('hidden');
+    document.getElementById(id).classList.toggle('hidden');
+}
+
+function openModal() {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Tambah Data Kemasan Masuk';
+    document.getElementById('dataForm').action = '{{ route("kemasan-masuk.store") }}';
+    document.getElementById('formMethod').value = '';
+    document.getElementById('dataForm').reset();
+    document.getElementById('isi_pcs_display').textContent = '-';
+    document.getElementById('preview_exc').textContent = 'Rp 0';
+    document.getElementById('preview_ppn').textContent = 'Rp 0';
+    document.getElementById('preview_inc').textContent = 'Rp 0';
+}
+
+function closeModal() {
+    document.getElementById('formModal').classList.add('hidden');
+}
+
+function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satuan) {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Edit Data Kemasan Masuk';
+    document.getElementById('dataForm').action = '/kemasan-masuk/' + id;
+    document.getElementById('formMethod').value = 'PUT';
+    document.getElementById('formId').value = id;
+    
+    document.getElementById('tanggal').value = tanggal;
+    document.getElementById('nama_pengirim').value = pengirim;
+    document.getElementById('nama_penerima').value = penerima;
+    document.getElementById('kebutuhan_peruntukan').value = kebutuhan;
+    document.getElementById('deskripsi_barang').value = barang;
+    document.getElementById('isi_pcs').value = isi;
+    document.getElementById('isi_pcs_display').textContent = isi + ' pcs';
+    document.getElementById('satuan_dus').value = satuan;
+    
+    calculatePrice();
+}
+
+function calculatePrice() {
+    const barang = document.getElementById('deskripsi_barang').value;
+    const satuan = parseInt(document.getElementById('satuan_dus').value) || 0;
+    
+    if (barang) {
+        const isi = isiPcs[barang] || '';
+        document.getElementById('isi_pcs').value = isi;
+        document.getElementById('isi_pcs_display').textContent = isi ? isi + ' pcs' : '-';
+    }
+    
+    if (barang && satuan > 0) {
+        const basePrice = prices[barang] || 0;
+        const totalExc = basePrice * satuan;
+        const ppn = Math.round(totalExc * 0.11);
+        const totalInc = totalExc + ppn;
+        
+        document.getElementById('preview_exc').textContent = 'Rp ' + totalExc.toLocaleString('id-ID');
+        document.getElementById('preview_ppn').textContent = 'Rp ' + ppn.toLocaleString('id-ID');
+        document.getElementById('preview_inc').textContent = 'Rp ' + totalInc.toLocaleString('id-ID');
+    } else {
+        document.getElementById('preview_exc').textContent = 'Rp 0';
+        document.getElementById('preview_ppn').textContent = 'Rp 0';
+        document.getElementById('preview_inc').textContent = 'Rp 0';
+    }
 }
 </script>
 @endsection

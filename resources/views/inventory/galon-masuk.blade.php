@@ -14,8 +14,14 @@
     <p class="text-3xl font-black text-blue-600">Rp {{ number_format($totalKeseluruhan, 0, ',', '.') }}</p>
 </div>
 
+@if(session('success'))
+<div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl mb-6">
+    <p class="font-semibold">{{ session('success') }}</p>
+</div>
+@endif
+
 <div class="flex justify-end mb-6">
-    <button class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
+    <button onclick="openModal()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
         <i class="fas fa-plus mr-2"></i> Input Masuk
     </button>
 </div>
@@ -55,6 +61,7 @@
                                 <th class="p-5">Harga</th>
                                 <th class="p-5">PPN</th>
                                 <th class="p-5 font-bold text-slate-900">Harga Inc PPN</th>
+                                <th class="p-5 text-center">AKSI</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -69,11 +76,24 @@
                                     <td class="p-5 font-mono">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
                                     <td class="p-5 font-mono">Rp {{ number_format($item->ppn, 0, ',', '.') }}</td>
                                     <td class="p-5 font-bold text-blue-700">Rp {{ number_format($item->harga_inc_ppn, 0, ',', '.') }}</td>
+                                    <td class="p-5 text-center">
+                                        <button onclick="editItem({{ $item->id }}, '{{ $item->tanggal->format('Y-m-d') }}', '{{ $item->nama_pengirim }}', '{{ $item->nama_penerima }}', '{{ $item->kebutuhan_peruntukan }}', '{{ $item->deskripsi_barang }}', {{ $item->satuan_galon }})" class="text-blue-600 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ route('galon-masuk.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:text-red-800">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @endforeach
                             <tr class="bg-blue-50 font-bold text-blue-900">
                                 <td colspan="8" class="p-5 text-right">TOTAL BULAN {{ strtoupper($month) }}</td>
                                 <td class="p-5 font-mono">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
+                                <td></td>
                             </tr>
                         </tbody>
                     </table>
@@ -83,10 +103,114 @@
     @endforeach
 </div>
 
+<!-- Modal Form -->
+<div id="formModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-3xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <h3 id="modalTitle" class="text-2xl font-black mb-6">Tambah Data Galon Masuk</h3>
+        <form id="dataForm" method="POST" action="{{ route('galon-masuk.store') }}">
+            @csrf
+            <input type="hidden" id="formMethod" name="_method" value="">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Tanggal</label>
+                    <input type="date" name="tanggal" id="tanggal" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Pengirim</label>
+                    <input type="text" name="nama_pengirim" id="nama_pengirim" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Penerima</label>
+                    <input type="text" name="nama_penerima" id="nama_penerima" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                    <input type="text" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
+                    <input type="text" name="deskripsi_barang" id="deskripsi_barang" required value="Air Galon 19Lt" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Satuan (Galon)</label>
+                    <input type="number" name="satuan_galon" id="satuan_galon" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                <p class="text-sm font-bold text-slate-700 mb-2">Perhitungan Otomatis (Rp 18.000/galon + PPN 11%)</p>
+                <div class="grid grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <span class="text-slate-600">Harga:</span>
+                        <p id="preview_harga" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">PPN:</span>
+                        <p id="preview_ppn" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">Harga Inc PPN:</span>
+                        <p id="preview_inc" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-6">
+                <button type="button" onclick="closeModal()" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-300 transition">
+                    Batal
+                </button>
+                <button type="submit" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 function toggleMonth(id) {
-    const element = document.getElementById(id);
-    element.classList.toggle('hidden');
+    document.getElementById(id).classList.toggle('hidden');
+}
+
+function openModal() {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Tambah Data Galon Masuk';
+    document.getElementById('dataForm').action = '{{ route("galon-masuk.store") }}';
+    document.getElementById('formMethod').value = '';
+    document.getElementById('dataForm').reset();
+    document.getElementById('deskripsi_barang').value = 'Air Galon 19Lt';
+}
+
+function closeModal() {
+    document.getElementById('formModal').classList.add('hidden');
+}
+
+function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, satuan) {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Edit Data Galon Masuk';
+    document.getElementById('dataForm').action = '/galon-masuk/' + id;
+    document.getElementById('formMethod').value = 'PUT';
+    
+    document.getElementById('tanggal').value = tanggal;
+    document.getElementById('nama_pengirim').value = pengirim;
+    document.getElementById('nama_penerima').value = penerima;
+    document.getElementById('kebutuhan_peruntukan').value = kebutuhan;
+    document.getElementById('deskripsi_barang').value = barang;
+    document.getElementById('satuan_galon').value = satuan;
+    
+    calculatePrice();
+}
+
+function calculatePrice() {
+    const satuan = parseInt(document.getElementById('satuan_galon').value) || 0;
+    const harga = 18000 * satuan;
+    const ppn = Math.round(harga * 0.11);
+    const hargaInc = harga + ppn;
+    
+    document.getElementById('preview_harga').textContent = 'Rp ' + harga.toLocaleString('id-ID');
+    document.getElementById('preview_ppn').textContent = 'Rp ' + ppn.toLocaleString('id-ID');
+    document.getElementById('preview_inc').textContent = 'Rp ' + hargaInc.toLocaleString('id-ID');
 }
 </script>
 @endsection

@@ -27,5 +27,6 @@ class DatabaseSeeder extends Seeder
         $this->call(KemasanMasukSeeder::class);
         $this->call(KemasanKeluarSeeder::class);
         $this->call(GalonMasukSeeder::class);
+        $this->call(GalonKeluarSeeder::class);
     }
 }
