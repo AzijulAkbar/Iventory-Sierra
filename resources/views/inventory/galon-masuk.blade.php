@@ -130,11 +130,11 @@
                 </div>
                 <div class="col-span-2">
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
-                    <input type="text" name="deskripsi_barang" id="deskripsi_barang" required value="Air Galon 19Lt" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="text" name="deskripsi_barang" id="deskripsi_barang" required value="Air Galon 19Lt" onchange="autoSetSatuan()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
                 <div class="col-span-2">
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Satuan (Galon)</label>
-                    <input type="number" name="satuan_galon" id="satuan_galon" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="number" name="satuan_galon" id="satuan_galon" required min="1" value="1" onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
             </div>
 
@@ -171,6 +171,12 @@
 <script>
 function toggleMonth(id) {
     document.getElementById(id).classList.toggle('hidden');
+}
+
+function autoSetSatuan() {
+    if (!document.getElementById('satuan_galon').value) {
+        document.getElementById('satuan_galon').value = 1;
+    }
 }
 
 function openModal() {

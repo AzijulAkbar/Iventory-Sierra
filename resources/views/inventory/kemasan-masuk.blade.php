@@ -181,7 +181,7 @@
                 </div>
                 <div class="col-span-2">
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
-                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="autoSetSatuan(); calculatePrice();" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                         <option value="">Pilih Barang</option>
                         <option value="Classic Cup 220ml">Classic Cup 220ml</option>
                         <option value="Botol compact 220ml">Botol compact 220ml</option>
@@ -197,7 +197,7 @@
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Satuan (Dus)</label>
-                    <input type="number" name="satuan_dus" id="satuan_dus" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="number" name="satuan_dus" id="satuan_dus" required min="1" onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
             </div>
 
@@ -252,6 +252,13 @@ function toggleMonth(id) {
     document.getElementById(id).classList.toggle('hidden');
 }
 
+function autoSetSatuan() {
+    const barang = document.getElementById('deskripsi_barang').value;
+    if (barang && !document.getElementById('satuan_dus').value) {
+        document.getElementById('satuan_dus').value = 1;
+    }
+}
+
 function openModal() {
     document.getElementById('formModal').classList.remove('hidden');
     document.getElementById('modalTitle').textContent = 'Tambah Data Kemasan Masuk';
@@ -266,6 +273,8 @@ function openModal() {
 
 function closeModal() {
     document.getElementById('formModal').classList.add('hidden');
+    document.getElementById('pengirim_dropdown').classList.add('hidden');
+    document.getElementById('penerima_dropdown').classList.add('hidden');
 }
 
 function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satuan) {
@@ -383,9 +392,12 @@ function deleteContact(nama, type) {
 }
 
 document.addEventListener('click', function(e) {
-    if (!e.target.closest('.relative')) {
-        document.getElementById('pengirim_dropdown').classList.add('hidden');
-        document.getElementById('penerima_dropdown').classList.add('hidden');
+    const modal = document.getElementById('formModal');
+    if (!modal.classList.contains('hidden')) {
+        if (!e.target.closest('.relative') && !e.target.closest('button[type="button"]')) {
+            document.getElementById('pengirim_dropdown').classList.add('hidden');
+            document.getElementById('penerima_dropdown').classList.add('hidden');
+        }
     }
 });
 </script>

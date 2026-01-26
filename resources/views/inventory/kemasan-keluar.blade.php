@@ -202,20 +202,26 @@
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
-                    <select name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required onchange="updateProductOptions()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
-                        <option value="">Pilih Kategori</option>
-                        <option value="Koperasi INTI">Koperasi INTI</option>
-                        <option value="Corporate Secretary">Corporate Secretary</option>
-                        <option value="Grosir">Grosir</option>
-                        <option value="DKM Mesjid INTI">DKM Mesjid INTI</option>
-                        <option value="MBIP">MBIP</option>
-                        <option value="ITERA">ITERA</option>
-                        <option value="Kegiatan seminar kampus UKRI">Kegiatan seminar kampus UKRI</option>
-                    </select>
+                    <input type="hidden" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required>
+                    <div class="relative">
+                        <div onclick="toggleDropdown('kategori')" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="kategori_display" class="text-slate-400">Pilih Kategori</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="kategori_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            <div id="kategori_list"></div>
+                            <div id="kategori_add_section" class="p-2 bg-slate-50 flex gap-2">
+                                <input type="text" id="new_kategori" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewKategori();}">
+                                <button type="button" onclick="addNewKategori()" class="px-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-span-2">
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
-                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="autoSetSatuan(); calculatePrice();" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
                         <option value="">Pilih Barang</option>
                     </select>
                 </div>
@@ -226,7 +232,7 @@
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Satuan (Dus)</label>
-                    <input type="number" name="satuan_dus" id="satuan_dus" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                    <input type="number" name="satuan_dus" id="satuan_dus" required min="1" onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
                 </div>
             </div>
 
@@ -261,6 +267,7 @@
 </div>
 
 <script>
+const defaultProfitCategories = ['Koperasi INTI', 'Corporate Secretary', 'Grosir'];
 const profitPrices = {
     'Koperasi INTI': {
         'Classic Cup 220ml': 16396,
@@ -285,6 +292,22 @@ const profitPrices = {
     }
 };
 
+const customPricesLessThan5 = {
+    'Classic Cup 220ml': 21621.62,
+    'Botol compact 220ml': 18918.92,
+    'Botol premium 350ml': 38738.74,
+    'Classic botol 600ml': 37837.84,
+    'Classic botol 1500ml': 37837.84
+};
+
+const customPricesMoreThan5 = {
+    'Classic Cup 220ml': 17117,
+    'Botol compact 220ml': 17117,
+    'Botol premium 350ml': 32432,
+    'Classic botol 600ml': 31532,
+    'Classic botol 1500ml': 31982
+};
+
 const nonProfitPrices = {
     'Classic Cup 220ml': 14807,
     'Botol compact 220ml': 13784,
@@ -305,18 +328,22 @@ function toggleMonth(id) {
     document.getElementById(id).classList.toggle('hidden');
 }
 
+let currentMode = '';
+let customCategories = JSON.parse(localStorage.getItem('customProfitCategories') || '[]');
+
 function openModalProfit() {
+    currentMode = 'profit';
     document.getElementById('formModal').classList.remove('hidden');
     document.getElementById('modalTitle').textContent = 'Tambah Data Kemasan Keluar - PROFIT';
     document.getElementById('dataForm').action = '{{ route("kemasan-keluar.store") }}';
     document.getElementById('formMethod').value = '';
     document.getElementById('dataForm').reset();
     
-    const select = document.getElementById('kebutuhan_peruntukan');
-    select.innerHTML = '<option value="">Pilih Kategori</option>' +
-        '<option value="Koperasi INTI">Koperasi INTI</option>' +
-        '<option value="Corporate Secretary">Corporate Secretary</option>' +
-        '<option value="Grosir">Grosir</option>';
+    loadKategoriList();
+    document.getElementById('kategori_add_section').classList.remove('hidden');
+    document.getElementById('kategori_display').textContent = 'Pilih Kategori';
+    document.getElementById('kategori_display').classList.add('text-slate-400');
+    document.getElementById('kebutuhan_peruntukan').value = '';
     document.getElementById('deskripsi_barang').innerHTML = '<option value="">Pilih Barang</option>';
     document.getElementById('isi_pcs_display').textContent = '-';
     document.getElementById('preview_exc').textContent = 'Rp 0';
@@ -325,18 +352,22 @@ function openModalProfit() {
 }
 
 function openModalNonProfit() {
+    currentMode = 'nonprofit';
     document.getElementById('formModal').classList.remove('hidden');
     document.getElementById('modalTitle').textContent = 'Tambah Data Kemasan Keluar - NON-PROFIT';
     document.getElementById('dataForm').action = '{{ route("kemasan-keluar.store") }}';
     document.getElementById('formMethod').value = '';
     document.getElementById('dataForm').reset();
     
-    const select = document.getElementById('kebutuhan_peruntukan');
-    select.innerHTML = '<option value="">Pilih Kategori</option>' +
-        '<option value="DKM Mesjid INTI">DKM Mesjid INTI</option>' +
-        '<option value="MBIP">MBIP</option>' +
-        '<option value="ITERA">ITERA</option>' +
-        '<option value="Kegiatan seminar kampus UKRI">Kegiatan seminar kampus UKRI</option>';
+    const list = document.getElementById('kategori_list');
+    list.innerHTML = '';
+    ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'].forEach(cat => {
+        list.innerHTML += `<div class="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" onclick="selectKategori('${cat}')">${cat}</div>`;
+    });
+    document.getElementById('kategori_add_section').classList.add('hidden');
+    document.getElementById('kategori_display').textContent = 'Pilih Kategori';
+    document.getElementById('kategori_display').classList.add('text-slate-400');
+    document.getElementById('kebutuhan_peruntukan').value = '';
     document.getElementById('deskripsi_barang').innerHTML = '<option value="">Pilih Barang</option>';
     document.getElementById('isi_pcs_display').textContent = '-';
     document.getElementById('preview_exc').textContent = 'Rp 0';
@@ -346,9 +377,15 @@ function openModalNonProfit() {
 
 function closeModal() {
     document.getElementById('formModal').classList.add('hidden');
+    document.getElementById('pengirim_dropdown').classList.add('hidden');
+    document.getElementById('penerima_dropdown').classList.add('hidden');
+    document.getElementById('kategori_dropdown').classList.add('hidden');
 }
 
 function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satuan) {
+    const nonProfitCategories = ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'];
+    currentMode = nonProfitCategories.includes(kebutuhan) ? 'nonprofit' : 'profit';
+    
     document.getElementById('formModal').classList.remove('hidden');
     document.getElementById('modalTitle').textContent = 'Edit Data Kemasan Keluar';
     document.getElementById('dataForm').action = '/kemasan-keluar/' + id;
@@ -356,16 +393,94 @@ function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satua
     
     document.getElementById('tanggal').value = tanggal;
     document.getElementById('nama_pengirim').value = pengirim;
+    document.getElementById('pengirim_display').textContent = pengirim;
+    document.getElementById('pengirim_display').classList.remove('text-slate-400');
+    document.getElementById('pengirim_display').classList.add('text-slate-900');
     document.getElementById('nama_penerima').value = penerima;
+    document.getElementById('penerima_display').textContent = penerima;
+    document.getElementById('penerima_display').classList.remove('text-slate-400');
+    document.getElementById('penerima_display').classList.add('text-slate-900');
     document.getElementById('kebutuhan_peruntukan').value = kebutuhan;
+    document.getElementById('kategori_display').textContent = kebutuhan;
+    document.getElementById('kategori_display').classList.remove('text-slate-400');
+    document.getElementById('kategori_display').classList.add('text-slate-900');
     document.getElementById('isi_pcs').value = isi;
     document.getElementById('satuan_dus').value = satuan;
+    
+    if (currentMode === 'profit') {
+        loadKategoriList();
+        document.getElementById('kategori_add_section').classList.remove('hidden');
+    } else {
+        const list = document.getElementById('kategori_list');
+        list.innerHTML = '';
+        nonProfitCategories.forEach(cat => {
+            list.innerHTML += `<div class="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" onclick="selectKategori('${cat}')">${cat}</div>`;
+        });
+        document.getElementById('kategori_add_section').classList.add('hidden');
+    }
     
     updateProductOptions();
     setTimeout(() => {
         document.getElementById('deskripsi_barang').value = barang;
         calculatePrice();
     }, 100);
+}
+
+function loadKategoriList() {
+    const list = document.getElementById('kategori_list');
+    list.innerHTML = '';
+    
+    defaultProfitCategories.forEach(cat => {
+        list.innerHTML += `<div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+            <span onclick="selectKategori('${cat}')" class="flex-1">${cat}</span>
+        </div>`;
+    });
+    
+    customCategories.forEach(cat => {
+        list.innerHTML += `<div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+            <span onclick="selectKategori('${cat}')" class="flex-1">${cat}</span>
+            <button type="button" onclick="deleteKategori('${cat}')" class="text-red-600 hover:text-red-800 ml-2">
+                <i class="fas fa-trash text-xs"></i>
+            </button>
+        </div>`;
+    });
+}
+
+function selectKategori(kategori) {
+    document.getElementById('kebutuhan_peruntukan').value = kategori;
+    document.getElementById('kategori_display').textContent = kategori;
+    document.getElementById('kategori_display').classList.remove('text-slate-400');
+    document.getElementById('kategori_display').classList.add('text-slate-900');
+    document.getElementById('kategori_dropdown').classList.add('hidden');
+    updateProductOptions();
+}
+
+function addNewKategori() {
+    const input = document.getElementById('new_kategori');
+    const nama = input.value.trim();
+    
+    if (nama && !customCategories.includes(nama) && !defaultProfitCategories.includes(nama)) {
+        customCategories.push(nama);
+        localStorage.setItem('customProfitCategories', JSON.stringify(customCategories));
+        loadKategoriList();
+        selectKategori(nama);
+        input.value = '';
+    }
+}
+
+function deleteKategori(kategori) {
+    if (confirm('Hapus kategori "' + kategori + '"?')) {
+        customCategories = customCategories.filter(c => c !== kategori);
+        localStorage.setItem('customProfitCategories', JSON.stringify(customCategories));
+        loadKategoriList();
+        
+        if (document.getElementById('kebutuhan_peruntukan').value === kategori) {
+            document.getElementById('kebutuhan_peruntukan').value = '';
+            document.getElementById('kategori_display').textContent = 'Pilih Kategori';
+            document.getElementById('kategori_display').classList.add('text-slate-400');
+            document.getElementById('kategori_display').classList.remove('text-slate-900');
+        }
+    }
 }
 
 function updateProductOptions() {
@@ -383,9 +498,20 @@ function updateProductOptions() {
         Object.keys(profitPrices[kategori]).forEach(item => {
             barangSelect.innerHTML += `<option value="${item}">${item}</option>`;
         });
+    } else if (customCategories.includes(kategori)) {
+        Object.keys(customPricesLessThan5).forEach(item => {
+            barangSelect.innerHTML += `<option value="${item}">${item}</option>`;
+        });
     }
     document.getElementById('isi_pcs').value = '';
     document.getElementById('isi_pcs_display').textContent = '-';
+}
+
+function autoSetSatuan() {
+    const barang = document.getElementById('deskripsi_barang').value;
+    if (barang && !document.getElementById('satuan_dus').value) {
+        document.getElementById('satuan_dus').value = 1;
+    }
 }
 
 function calculatePrice() {
@@ -407,9 +533,15 @@ function calculatePrice() {
             basePrice = nonProfitPrices[barang] || 0;
         } else if (profitPrices[kategori] && profitPrices[kategori][barang]) {
             basePrice = profitPrices[kategori][barang];
+        } else if (customCategories.includes(kategori)) {
+            if (satuan < 5) {
+                basePrice = customPricesLessThan5[barang] || 0;
+            } else {
+                basePrice = customPricesMoreThan5[barang] || 0;
+            }
         }
         
-        const totalExc = basePrice * satuan;
+        const totalExc = Math.round(basePrice * satuan);
         const ppn = Math.round(totalExc * 0.11);
         const totalInc = totalExc + ppn;
         
@@ -493,9 +625,13 @@ function deleteContact(nama, type) {
 }
 
 document.addEventListener('click', function(e) {
-    if (!e.target.closest('.relative')) {
-        document.getElementById('pengirim_dropdown').classList.add('hidden');
-        document.getElementById('penerima_dropdown').classList.add('hidden');
+    const modal = document.getElementById('formModal');
+    if (!modal.classList.contains('hidden')) {
+        if (!e.target.closest('.relative') && !e.target.closest('button[type="button"]')) {
+            document.getElementById('pengirim_dropdown').classList.add('hidden');
+            document.getElementById('penerima_dropdown').classList.add('hidden');
+            document.getElementById('kategori_dropdown').classList.add('hidden');
+        }
     }
 });
 </script>
