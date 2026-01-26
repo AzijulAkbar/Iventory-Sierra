@@ -8,10 +8,17 @@
     <p class="text-slate-500 italic">Penerimaan stok air galon 19Lt</p>
 </div>
 
-<!-- Total Keseluruhan Card -->
+<!-- Total Bulan Ini Card -->
+@php
+    $currentMonth = now()->format('F Y');
+    $currentMonthData = $data->filter(function($item) use ($currentMonth) {
+        return $item->tanggal->format('F Y') === $currentMonth;
+    });
+    $totalBulanIni = $currentMonthData->sum('harga_inc_ppn');
+@endphp
 <div class="glass-card rounded-3xl p-6 border-l-4 border-blue-500 mb-6">
-    <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">Total Keseluruhan</p>
-    <p class="text-3xl font-black text-blue-600">Rp {{ number_format($totalKeseluruhan, 0, ',', '.') }}</p>
+    <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">Total Bulan {{ strtoupper($currentMonth) }}</p>
+    <p class="text-3xl font-black text-blue-600">Rp {{ number_format($totalBulanIni, 0, ',', '.') }}</p>
 </div>
 
 <div class="flex justify-end mb-6">

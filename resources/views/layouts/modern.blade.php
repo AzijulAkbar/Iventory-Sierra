@@ -3,10 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Sierra Inventory System 2025')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @if(request()->routeIs('kemasan-masuk'))
+        <link href="{{ asset('css/kemasan-masuk.css') }}" rel="stylesheet">
+    @endif
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
         .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 1); }
@@ -17,14 +21,15 @@
         .fade-in { animation: fadeIn 0.3s ease-in-out; }
         #sidebar { transition: transform 0.3s ease-in-out; }
         @media (max-width: 1024px) {
-            #sidebar.closed { transform: translateX(-100%); }
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
         }
     </style>
 </head>
 <body class="text-slate-800 overflow-x-hidden">
     <div class="flex min-h-screen relative">
         <!-- Sidebar -->
-        <aside id="sidebar" class="w-72 bg-slate-900 text-white fixed lg:sticky top-0 h-screen overflow-y-auto z-50 closed lg:block">
+        <aside id="sidebar" class="w-72 bg-slate-900 text-white fixed lg:sticky top-0 h-screen overflow-y-auto z-50 lg:block">
             <div class="p-8 flex justify-between items-center">
                 <div>
                     <h1 class="text-2xl font-black tracking-tighter">SIERRA <span class="text-blue-500">2025</span></h1>
@@ -96,12 +101,183 @@
         </main>
     </div>
 
+    <!-- Global Delete Option Modal -->
+    <div id="delete-option-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="text-center">
+                <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+                <h3 class="text-xl font-bold mb-4">Hapus Menu Dropdown</h3>
+                <p class="text-slate-600 mb-6">Pilih menu yang ingin dihapus:</p>
+                
+                <div id="delete-options-list" class="space-y-2 mb-6 max-h-60 overflow-y-auto">
+                    <!-- Options will be populated here -->
+                </div>
+                
+                <div class="flex justify-center space-x-4">
+                    <button onclick="closeDeleteOptionModal()" class="px-6 py-3 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 transition">
+                        Batal
+                    </button>
+                    <button id="confirm-delete-option" onclick="confirmDeleteOption()" class="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition" disabled>
+                        Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('overlay');
-            sidebar.classList.toggle('closed');
+            sidebar.classList.toggle('open');
             overlay.classList.toggle('hidden');
+        }
+
+        // Global functions untuk dropdown management
+        window.dropdownManager = {
+            showDeleteOptions: function(category) {
+                const modal = document.getElementById('delete-option-modal');
+                if (!modal) return;
+                
+                const optionsList = document.getElementById('delete-options-list');
+                const confirmBtn = document.getElementById('confirm-delete-option');
+                
+                // Reset
+                optionsList.innerHTML = '';
+                window.selectedDeleteCategory = category;
+                window.selectedDeleteValue = null;
+                confirmBtn.disabled = true;
+                
+                // Get options from select
+                const select = document.getElementById(category);
+                const options = Array.from(select.options).filter(option => 
+                    option.value !== '' && option.value !== '__ADD_NEW__'
+                );
+                
+                if (options.length === 0) {
+                    optionsList.innerHTML = '<p class="text-slate-500 text-sm">Tidak ada menu untuk dihapus</p>';
+                } else {
+                    options.forEach(option => {
+                        const div = document.createElement('div');
+                        div.className = 'flex items-center p-2 border rounded-lg hover:bg-red-50 cursor-pointer transition';
+                        div.innerHTML = `
+                            <input type="radio" name="delete-option" value="${option.value}" id="delete-${option.value}" class="mr-3">
+                            <label for="delete-${option.value}" class="flex-1 text-left cursor-pointer">${option.textContent}</label>
+                        `;
+                        
+                        div.addEventListener('click', () => {
+                            const radio = div.querySelector('input[type="radio"]');
+                            radio.checked = true;
+                            window.selectedDeleteValue = radio.value;
+                            confirmBtn.disabled = false;
+                            
+                            // Remove selection from others
+                            document.querySelectorAll('#delete-options-list > div').forEach(d => {
+                                d.classList.remove('bg-red-100', 'border-red-300');
+                            });
+                            div.classList.add('bg-red-100', 'border-red-300');
+                        });
+                        
+                        optionsList.appendChild(div);
+                    });
+                }
+                
+                modal.classList.remove('hidden');
+            },
+
+            closeDeleteOptionModal: function() {
+                const modal = document.getElementById('delete-option-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    window.selectedDeleteCategory = null;
+                    window.selectedDeleteValue = null;
+                }
+            },
+
+            confirmDeleteOption: function() {
+                if (!window.selectedDeleteCategory || !window.selectedDeleteValue) {
+                    alert('Silakan pilih menu yang ingin dihapus');
+                    return;
+                }
+                
+                // Kirim request hapus ke server
+                fetch('/api/dropdown-option/delete', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        category: window.selectedDeleteCategory,
+                        value: window.selectedDeleteValue
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Hapus option dari select
+                        const select = document.getElementById(window.selectedDeleteCategory);
+                        const optionToRemove = select.querySelector(`option[value="${window.selectedDeleteValue}"]`);
+                        if (optionToRemove) {
+                            optionToRemove.remove();
+                        }
+                        
+                        // Reset select jika option yang dihapus sedang dipilih
+                        if (select.value === window.selectedDeleteValue) {
+                            select.value = '';
+                            // Trigger change event jika ada
+                            const event = new Event('change');
+                            select.dispatchEvent(event);
+                        }
+                        
+                        this.closeDeleteOptionModal();
+                        this.showSuccessToast(`Menu "${window.selectedDeleteValue}" berhasil dihapus!`);
+                    } else {
+                        alert(data.message || 'Terjadi kesalahan saat menghapus menu');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan saat menghapus menu');
+                });
+            },
+
+            showSuccessToast: function(message) {
+                // Buat toast notification dengan animasi opacity
+                const toast = document.createElement('div');
+                toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 opacity-0 transition-opacity duration-300';
+                toast.innerHTML = `<i class="fas fa-check mr-2"></i>${message}`;
+                
+                document.body.appendChild(toast);
+                
+                // Animate in dengan opacity
+                setTimeout(() => {
+                    toast.style.opacity = '1';
+                }, 100);
+                
+                // Animate out dan remove
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => {
+                        if (document.body.contains(toast)) {
+                            document.body.removeChild(toast);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+        };
+
+        // Global functions untuk backward compatibility
+        function showDeleteOptions(category) {
+            window.dropdownManager.showDeleteOptions(category);
+        }
+
+        function closeDeleteOptionModal() {
+            window.dropdownManager.closeDeleteOptionModal();
+        }
+
+        function confirmDeleteOption() {
+            window.dropdownManager.confirmDeleteOption();
         }
     </script>
 </body>
