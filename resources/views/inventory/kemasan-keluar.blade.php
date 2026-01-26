@@ -226,13 +226,18 @@ const profitPrices = {
         'Classic botol 1500ml': 31982
     },
     'Corporate Secretary': {
-        'Botol compact 220ml': 38000,
-        'Botol premium 350ml': 38000
+        'Classic Cup 220ml': 16396,
+        'Botol compact 220ml': 16216,
+        'Botol premium 350ml': 32432,
+        'Classic botol 600ml': 31532,
+        'Classic botol 1500ml': 31982
     },
     'Grosir': {
-        'Botol compact 220ml': 17117,
+        'Classic Cup 220ml': 16396,
+        'Botol compact 220ml': 16216,
         'Botol premium 350ml': 32432,
-        'Classic botol 600ml': 31500
+        'Classic botol 600ml': 31532,
+        'Classic botol 1500ml': 31982
     }
 };
 

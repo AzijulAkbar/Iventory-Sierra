@@ -43,3 +43,7 @@ Route::get('/galon-keluar', [InventoryController::class, 'galonKeluar'])->name('
 Route::post('/galon-keluar', [InventoryController::class, 'galonKeluarStore'])->name('galon-keluar.store');
 Route::put('/galon-keluar/{id}', [InventoryController::class, 'galonKeluarUpdate'])->name('galon-keluar.update');
 Route::delete('/galon-keluar/{id}', [InventoryController::class, 'galonKeluarDelete'])->name('galon-keluar.destroy');
+
+// API Routes
+Route::post('/api/contacts', [InventoryController::class, 'storeContact']);
+Route::delete('/api/contacts/{name}/{type}', [InventoryController::class, 'deleteContact']);

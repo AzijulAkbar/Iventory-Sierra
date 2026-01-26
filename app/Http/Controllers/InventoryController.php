@@ -63,7 +63,9 @@ class InventoryController extends Controller
     public function kemasanMasuk()
     {
         $data = KemasanMasuk::orderBy('tanggal', 'desc')->get();
-        return view('inventory.kemasan-masuk', compact('data'));
+        $pengirimList = \App\Models\Contact::where('type', 'pengirim')->pluck('name');
+        $penerimaList = \App\Models\Contact::where('type', 'penerima')->pluck('name');
+        return view('inventory.kemasan-masuk', compact('data', 'pengirimList', 'penerimaList'));
     }
 
     public function kemasanMasukStore(Request $request)
@@ -429,5 +431,22 @@ class InventoryController extends Controller
     {
         \App\Models\GalonKeluar::findOrFail($id)->delete();
         return redirect()->route('galon-keluar')->with('success', 'Data berhasil dihapus');
+    }
+
+    public function storeContact(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string',
+            'type' => 'required|in:pengirim,penerima'
+        ]);
+
+        $contact = \App\Models\Contact::firstOrCreate($validated);
+        return response()->json(['success' => true, 'data' => $contact]);
+    }
+
+    public function deleteContact($name, $type)
+    {
+        \App\Models\Contact::where('name', $name)->where('type', $type)->delete();
+        return response()->json(['success' => true]);
     }
 }
