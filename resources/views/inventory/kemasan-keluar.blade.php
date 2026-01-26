@@ -38,13 +38,35 @@
 </div>
 @endif
 
-<div class="flex justify-end gap-3 mb-6">
-    <button onclick="openModalProfit()" class="bg-green-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-green-700 shadow-lg shadow-green-100 transition">
-        <i class="fas fa-chart-line mr-2"></i> Input Profit
-    </button>
-    <button onclick="openModalNonProfit()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition">
-        <i class="fas fa-hand-holding-heart mr-2"></i> Input Non-Profit
-    </button>
+<div class="flex justify-between items-center gap-3 mb-6">
+    <div class="flex gap-3 flex-1">
+        <select id="filter_kategori" onchange="filterTable()" class="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+            <option value="">Semua Kategori</option>
+            <option value="Koperasi INTI">Koperasi INTI</option>
+            <option value="Corporate Secretary">Corporate Secretary</option>
+            <option value="Grosir">Grosir</option>
+            <option value="DKM Mesjid INTI">DKM Mesjid INTI</option>
+            <option value="MBIP">MBIP</option>
+            <option value="ITERA">ITERA</option>
+            <option value="Kegiatan seminar kampus UKRI">Kegiatan seminar kampus UKRI</option>
+        </select>
+        <select id="filter_barang" onchange="filterTable()" class="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+            <option value="">Semua Barang</option>
+            <option value="Classic Cup 220ml">Classic Cup 220ml</option>
+            <option value="Botol compact 220ml">Botol compact 220ml</option>
+            <option value="Botol premium 350ml">Botol premium 350ml</option>
+            <option value="Classic botol 600ml">Classic botol 600ml</option>
+            <option value="Classic botol 1500ml">Classic botol 1500ml</option>
+        </select>
+    </div>
+    <div class="flex gap-3">
+        <button onclick="openModalProfit()" class="bg-green-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-green-700 shadow-lg shadow-green-100 transition">
+            <i class="fas fa-chart-line mr-2"></i> Input Profit
+        </button>
+        <button onclick="openModalNonProfit()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition">
+            <i class="fas fa-hand-holding-heart mr-2"></i> Input Non-Profit
+        </button>
+    </div>
 </div>
 
 @php
@@ -89,7 +111,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach($items as $item)
-                                <tr class="hover:bg-slate-50 transition {{ !$item->is_profit ? 'bg-blue-50/30' : '' }}">
+                                <tr class="data-row hover:bg-slate-50 transition {{ !$item->is_profit ? 'bg-blue-50/30' : '' }}" data-kategori="{{ $item->kebutuhan_peruntukan }}" data-barang="{{ $item->deskripsi_barang }}" data-total="{{ $item->harga_inc_ppn }}">
                                     <td class="p-5">{{ $item->tanggal->format('d-m-Y') }}</td>
                                     <td class="p-5 font-medium">{{ $item->nama_pengirim }}</td>
                                     <td class="p-5">{{ $item->nama_penerima }}</td>
@@ -121,9 +143,9 @@
                                     </td>
                                 </tr>
                             @endforeach
-                            <tr class="bg-orange-50 font-bold text-orange-900">
+                            <tr class="bg-orange-50 font-bold text-orange-900 total-row">
                                 <td colspan="9" class="p-5 text-right">TOTAL BULAN {{ strtoupper($month) }}</td>
-                                <td class="p-5 font-mono">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
+                                <td class="p-5 font-mono total-value" data-month="{{ $loop->index }}">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
                                 <td class="p-5"></td>
                                 <td class="p-5"></td>
                             </tr>
@@ -209,6 +231,9 @@
                             <i class="fas fa-chevron-down text-slate-400"></i>
                         </div>
                         <div id="kategori_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            <div class="p-2 bg-slate-50 sticky top-0">
+                                <input type="text" id="search_kategori" placeholder="🔍 Cari kategori..." oninput="filterKategori()" class="w-full p-2 text-sm border border-slate-200 rounded-lg">
+                            </div>
                             <div id="kategori_list"></div>
                             <div id="kategori_add_section" class="p-2 bg-slate-50 flex gap-2">
                                 <input type="text" id="new_kategori" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewKategori();}">
@@ -221,9 +246,19 @@
                 </div>
                 <div class="col-span-2">
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
-                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="autoSetSatuan(); calculatePrice();" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
-                        <option value="">Pilih Barang</option>
-                    </select>
+                    <input type="hidden" name="deskripsi_barang" id="deskripsi_barang" required>
+                    <div class="relative">
+                        <div onclick="toggleDropdown('barang')" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="barang_display" class="text-slate-400">Pilih Barang</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="barang_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            <div class="p-2 bg-slate-50 sticky top-0">
+                                <input type="text" id="search_barang" placeholder="🔍 Cari barang..." oninput="filterBarang()" class="w-full p-2 text-sm border border-slate-200 rounded-lg">
+                            </div>
+                            <div id="barang_list"></div>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Isi (Pcs)</label>
@@ -326,6 +361,42 @@ const isiPcs = {
 
 function toggleMonth(id) {
     document.getElementById(id).classList.toggle('hidden');
+    filterTable();
+}
+
+function filterTable() {
+    const kategori = document.getElementById('filter_kategori').value.toLowerCase();
+    const barang = document.getElementById('filter_barang').value.toLowerCase();
+    const rows = document.querySelectorAll('.data-row');
+    
+    rows.forEach(row => {
+        const rowKategori = row.getAttribute('data-kategori').toLowerCase();
+        const rowBarang = row.getAttribute('data-barang').toLowerCase();
+        
+        const matchKategori = !kategori || rowKategori === kategori;
+        const matchBarang = !barang || rowBarang === barang;
+        
+        row.style.display = (matchKategori && matchBarang) ? '' : 'none';
+    });
+    
+    updateMonthTotals();
+}
+
+function updateMonthTotals() {
+    const totalRows = document.querySelectorAll('.total-value');
+    
+    totalRows.forEach(totalCell => {
+        const monthIndex = totalCell.getAttribute('data-month');
+        const monthContainer = document.getElementById('month-' + monthIndex);
+        const visibleRows = monthContainer.querySelectorAll('.data-row:not([style*="display: none"])');
+        
+        let total = 0;
+        visibleRows.forEach(row => {
+            total += parseFloat(row.getAttribute('data-total')) || 0;
+        });
+        
+        totalCell.textContent = 'Rp ' + total.toLocaleString('id-ID');
+    });
 }
 
 let currentMode = '';
@@ -343,8 +414,11 @@ function openModalProfit() {
     document.getElementById('kategori_add_section').classList.remove('hidden');
     document.getElementById('kategori_display').textContent = 'Pilih Kategori';
     document.getElementById('kategori_display').classList.add('text-slate-400');
+    document.getElementById('barang_display').textContent = 'Pilih Barang';
+    document.getElementById('barang_display').classList.add('text-slate-400');
     document.getElementById('kebutuhan_peruntukan').value = '';
-    document.getElementById('deskripsi_barang').innerHTML = '<option value="">Pilih Barang</option>';
+    document.getElementById('deskripsi_barang').value = '';
+    document.getElementById('barang_list').innerHTML = '';
     document.getElementById('isi_pcs_display').textContent = '-';
     document.getElementById('preview_exc').textContent = 'Rp 0';
     document.getElementById('preview_ppn').textContent = 'Rp 0';
@@ -362,13 +436,16 @@ function openModalNonProfit() {
     const list = document.getElementById('kategori_list');
     list.innerHTML = '';
     ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'].forEach(cat => {
-        list.innerHTML += `<div class="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" onclick="selectKategori('${cat}')">${cat}</div>`;
+        list.innerHTML += `<div class="kategori-item p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${cat.toLowerCase()}" onclick="selectKategori('${cat}')">${cat}</div>`;
     });
     document.getElementById('kategori_add_section').classList.add('hidden');
     document.getElementById('kategori_display').textContent = 'Pilih Kategori';
     document.getElementById('kategori_display').classList.add('text-slate-400');
+    document.getElementById('barang_display').textContent = 'Pilih Barang';
+    document.getElementById('barang_display').classList.add('text-slate-400');
     document.getElementById('kebutuhan_peruntukan').value = '';
-    document.getElementById('deskripsi_barang').innerHTML = '<option value="">Pilih Barang</option>';
+    document.getElementById('deskripsi_barang').value = '';
+    document.getElementById('barang_list').innerHTML = '';
     document.getElementById('isi_pcs_display').textContent = '-';
     document.getElementById('preview_exc').textContent = 'Rp 0';
     document.getElementById('preview_ppn').textContent = 'Rp 0';
@@ -380,6 +457,7 @@ function closeModal() {
     document.getElementById('pengirim_dropdown').classList.add('hidden');
     document.getElementById('penerima_dropdown').classList.add('hidden');
     document.getElementById('kategori_dropdown').classList.add('hidden');
+    document.getElementById('barang_dropdown').classList.add('hidden');
 }
 
 function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satuan) {
@@ -421,8 +499,7 @@ function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satua
     
     updateProductOptions();
     setTimeout(() => {
-        document.getElementById('deskripsi_barang').value = barang;
-        calculatePrice();
+        selectBarang(barang);
     }, 100);
 }
 
@@ -431,18 +508,27 @@ function loadKategoriList() {
     list.innerHTML = '';
     
     defaultProfitCategories.forEach(cat => {
-        list.innerHTML += `<div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+        list.innerHTML += `<div class="kategori-item flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${cat.toLowerCase()}">
             <span onclick="selectKategori('${cat}')" class="flex-1">${cat}</span>
         </div>`;
     });
     
     customCategories.forEach(cat => {
-        list.innerHTML += `<div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+        list.innerHTML += `<div class="kategori-item flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${cat.toLowerCase()}">
             <span onclick="selectKategori('${cat}')" class="flex-1">${cat}</span>
             <button type="button" onclick="deleteKategori('${cat}')" class="text-red-600 hover:text-red-800 ml-2">
                 <i class="fas fa-trash text-xs"></i>
             </button>
         </div>`;
+    });
+}
+
+function filterKategori() {
+    const search = document.getElementById('search_kategori').value.toLowerCase();
+    const items = document.querySelectorAll('.kategori-item');
+    items.forEach(item => {
+        const name = item.getAttribute('data-name');
+        item.style.display = name.includes(search) ? '' : 'none';
     });
 }
 
@@ -452,6 +538,7 @@ function selectKategori(kategori) {
     document.getElementById('kategori_display').classList.remove('text-slate-400');
     document.getElementById('kategori_display').classList.add('text-slate-900');
     document.getElementById('kategori_dropdown').classList.add('hidden');
+    document.getElementById('search_kategori').value = '';
     updateProductOptions();
 }
 
@@ -485,26 +572,46 @@ function deleteKategori(kategori) {
 
 function updateProductOptions() {
     const kategori = document.getElementById('kebutuhan_peruntukan').value;
-    const barangSelect = document.getElementById('deskripsi_barang');
-    barangSelect.innerHTML = '<option value="">Pilih Barang</option>';
+    const barangList = document.getElementById('barang_list');
+    barangList.innerHTML = '';
     
     const nonProfitCategories = ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'];
+    let items = [];
     
     if (nonProfitCategories.includes(kategori)) {
-        Object.keys(nonProfitPrices).forEach(item => {
-            barangSelect.innerHTML += `<option value="${item}">${item}</option>`;
-        });
+        items = Object.keys(nonProfitPrices);
     } else if (profitPrices[kategori]) {
-        Object.keys(profitPrices[kategori]).forEach(item => {
-            barangSelect.innerHTML += `<option value="${item}">${item}</option>`;
-        });
+        items = Object.keys(profitPrices[kategori]);
     } else if (customCategories.includes(kategori)) {
-        Object.keys(customPricesLessThan5).forEach(item => {
-            barangSelect.innerHTML += `<option value="${item}">${item}</option>`;
-        });
+        items = Object.keys(customPricesLessThan5);
     }
+    
+    items.forEach(item => {
+        barangList.innerHTML += `<div class="barang-item p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${item.toLowerCase()}" onclick="selectBarang('${item}')">${item}</div>`;
+    });
+    
     document.getElementById('isi_pcs').value = '';
     document.getElementById('isi_pcs_display').textContent = '-';
+}
+
+function selectBarang(barang) {
+    document.getElementById('deskripsi_barang').value = barang;
+    document.getElementById('barang_display').textContent = barang;
+    document.getElementById('barang_display').classList.remove('text-slate-400');
+    document.getElementById('barang_display').classList.add('text-slate-900');
+    document.getElementById('barang_dropdown').classList.add('hidden');
+    document.getElementById('search_barang').value = '';
+    autoSetSatuan();
+    calculatePrice();
+}
+
+function filterBarang() {
+    const search = document.getElementById('search_barang').value.toLowerCase();
+    const items = document.querySelectorAll('.barang-item');
+    items.forEach(item => {
+        const name = item.getAttribute('data-name');
+        item.style.display = name.includes(search) ? '' : 'none';
+    });
 }
 
 function autoSetSatuan() {
@@ -631,6 +738,7 @@ document.addEventListener('click', function(e) {
             document.getElementById('pengirim_dropdown').classList.add('hidden');
             document.getElementById('penerima_dropdown').classList.add('hidden');
             document.getElementById('kategori_dropdown').classList.add('hidden');
+            document.getElementById('barang_dropdown').classList.add('hidden');
         }
     }
 });
