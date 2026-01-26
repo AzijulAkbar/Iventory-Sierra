@@ -63,8 +63,8 @@ class InventoryController extends Controller
     public function kemasanMasuk()
     {
         $data = KemasanMasuk::orderBy('tanggal', 'desc')->get();
-        $pengirimList = \App\Models\Contact::where('type', 'pengirim')->pluck('name');
-        $penerimaList = \App\Models\Contact::where('type', 'penerima')->pluck('name');
+        $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'masuk')->pluck('name');
+        $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'masuk')->pluck('name');
         return view('inventory.kemasan-masuk', compact('data', 'pengirimList', 'penerimaList'));
     }
 
@@ -151,7 +151,10 @@ class InventoryController extends Controller
         $totalProfit = $data->where('is_profit', true)->sum('harga_inc_ppn');
         $totalNonProfit = $data->where('is_profit', false)->sum('harga_inc_ppn');
         
-        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit'));
+        $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'keluar')->pluck('name');
+        $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'keluar')->pluck('name');
+        
+        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit', 'pengirimList', 'penerimaList'));
     }
 
     public function kemasanKeluarStore(Request $request)
@@ -437,16 +440,17 @@ class InventoryController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string',
-            'type' => 'required|in:pengirim,penerima'
+            'type' => 'required|in:pengirim,penerima',
+            'category' => 'required|in:masuk,keluar'
         ]);
 
         $contact = \App\Models\Contact::firstOrCreate($validated);
         return response()->json(['success' => true, 'data' => $contact]);
     }
 
-    public function deleteContact($name, $type)
+    public function deleteContact($name, $type, $category)
     {
-        \App\Models\Contact::where('name', $name)->where('type', $type)->delete();
+        \App\Models\Contact::where('name', $name)->where('type', $type)->where('category', $category)->delete();
         return response()->json(['success' => true]);
     }
 }

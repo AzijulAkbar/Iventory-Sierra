@@ -142,7 +142,7 @@
                             @endforeach
                             <div class="p-2 bg-slate-50 flex gap-2">
                                 <input type="text" id="new_pengirim" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('pengirim');}">
-                                <button type="button" onclick="addNewContact('pengirim')" class="px-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                <button type="button" onclick="addNewContact('pengirim')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
                                     <i class="fas fa-plus text-xs"></i>
                                 </button>
                             </div>
@@ -168,7 +168,7 @@
                             @endforeach
                             <div class="p-2 bg-slate-50 flex gap-2">
                                 <input type="text" id="new_penerima" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('penerima');}">
-                                <button type="button" onclick="addNewContact('penerima')" class="px-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                <button type="button" onclick="addNewContact('penerima')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
                                     <i class="fas fa-plus text-xs"></i>
                                 </button>
                             </div>
@@ -337,7 +337,7 @@ function addNewContact(type) {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            body: JSON.stringify({ name: nama, type: type })
+            body: JSON.stringify({ name: nama, type: type, category: 'masuk' })
         })
         .then(response => response.json())
         .then(data => {
@@ -356,7 +356,7 @@ function addNewContact(type) {
 
 function deleteContact(nama, type) {
     if (confirm('Hapus "' + nama + '"?')) {
-        fetch('/api/contacts/' + encodeURIComponent(nama) + '/' + type, {
+        fetch('/api/contacts/' + encodeURIComponent(nama) + '/' + type + '/masuk', {
             method: 'DELETE',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
