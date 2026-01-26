@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
         .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 1); }
@@ -60,9 +61,9 @@
                     <i class="fas fa-boxes-stacked w-6 group-hover:text-blue-400"></i> Asset Galon
                 </a>
                 
-                <form method="POST" action="{{ route('logout') }}" class="mt-6 border-t border-slate-800 pt-6">
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}" class="mt-6 border-t border-slate-800 pt-6">
                     @csrf
-                    <button type="submit" class="nav-link flex items-center px-8 py-4 group w-full text-left hover:text-red-400">
+                    <button type="button" onclick="confirmLogout()" class="nav-link flex items-center px-8 py-4 group w-full text-left hover:text-red-400">
                         <i class="fas fa-sign-out-alt w-6 group-hover:text-red-400"></i> Logout
                     </button>
                 </form>
@@ -102,6 +103,23 @@
             const overlay = document.getElementById('overlay');
             sidebar.classList.toggle('closed');
             overlay.classList.toggle('hidden');
+        }
+
+        function confirmLogout() {
+            Swal.fire({
+                title: 'Logout?',
+                text: "Apakah Anda yakin ingin keluar dari sistem?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Logout',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('logoutForm').submit();
+                }
+            });
         }
     </script>
 </body>

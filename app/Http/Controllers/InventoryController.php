@@ -24,9 +24,45 @@ class InventoryController extends Controller
         return view('inventory.asset-galon', compact('assets', 'total'));
     }
 
+    public function assetGalonStore(Request $request)
+    {
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'pengirim' => 'required|string',
+            'penerima' => 'required|string',
+            'deskripsi' => 'required|string',
+            'quantity' => 'required|integer',
+        ]);
+
+        AssetGalon::create($validated);
+        return redirect()->route('asset-galon')->with('success', 'Data berhasil ditambahkan');
+    }
+
+    public function assetGalonUpdate(Request $request, $id)
+    {
+        $item = AssetGalon::findOrFail($id);
+        
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'pengirim' => 'required|string',
+            'penerima' => 'required|string',
+            'deskripsi' => 'required|string',
+            'quantity' => 'required|integer',
+        ]);
+
+        $item->update($validated);
+        return redirect()->route('asset-galon')->with('success', 'Data berhasil diupdate');
+    }
+
+    public function assetGalonDelete($id)
+    {
+        AssetGalon::findOrFail($id)->delete();
+        return redirect()->route('asset-galon')->with('success', 'Data berhasil dihapus');
+    }
+
     public function kemasanMasuk()
     {
-        $data = KemasanMasuk::orderBy('tanggal', 'asc')->get();
+        $data = KemasanMasuk::orderBy('tanggal', 'desc')->get();
         return view('inventory.kemasan-masuk', compact('data'));
     }
 
@@ -108,7 +144,7 @@ class InventoryController extends Controller
 
     public function kemasanKeluar(Request $request)
     {
-        $data = KemasanKeluar::orderBy('tanggal', 'asc')->get();
+        $data = KemasanKeluar::orderBy('tanggal', 'desc')->get();
         
         $totalProfit = $data->where('is_profit', true)->sum('harga_inc_ppn');
         $totalNonProfit = $data->where('is_profit', false)->sum('harga_inc_ppn');
@@ -227,7 +263,7 @@ class InventoryController extends Controller
 
     public function galonMasuk()
     {
-        $data = \App\Models\GalonMasuk::orderBy('tanggal', 'asc')->get();
+        $data = \App\Models\GalonMasuk::orderBy('tanggal', 'desc')->get();
         $totalKeseluruhan = $data->sum('harga_inc_ppn');
         return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan'));
     }
@@ -290,7 +326,7 @@ class InventoryController extends Controller
 
     public function galonKeluar()
     {
-        $data = \App\Models\GalonKeluar::orderBy('tanggal', 'asc')->get();
+        $data = \App\Models\GalonKeluar::orderBy('tanggal', 'desc')->get();
         $totalKeseluruhan = $data->sum('harga_inc_ppn');
         return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan'));
     }

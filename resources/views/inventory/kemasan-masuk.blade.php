@@ -19,7 +19,7 @@
 <!-- Total Keseluruhan Card -->
 <div class="glass-card rounded-3xl p-6 border-l-4 border-blue-500 mb-6">
     <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">Total Keseluruhan</p>
-    <p class="text-3xl font-black text-blue-600">Rp {{ number_format($data->last()->total ?? 0, 0, ',', '.') }}</p>
+    <p class="text-3xl font-black text-blue-600">Rp {{ number_format($data->sum('harga_inc_ppn'), 0, ',', '.') }}</p>
 </div>
 
 <div class="flex justify-end mb-6">

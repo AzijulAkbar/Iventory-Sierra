@@ -120,23 +120,8 @@
     <!-- Profit Distribution -->
     <div class="glass-card p-6 rounded-3xl">
         <h3 class="text-lg font-black mb-4">Distribusi Kemasan Keluar</h3>
-        <div class="flex items-center justify-center h-40">
-            <div class="text-center">
-                <div class="flex gap-8 items-center">
-                    <div>
-                        <div class="w-24 h-24 rounded-full bg-green-500 flex items-center justify-center text-white font-black text-xl">
-                            {{ $kemasanKeluarTotal > 0 ? round($kemasanProfit / $kemasanKeluarTotal * 100) : 0 }}%
-                        </div>
-                        <p class="text-xs font-bold text-slate-600 mt-2">PROFIT</p>
-                    </div>
-                    <div>
-                        <div class="w-24 h-24 rounded-full bg-blue-500 flex items-center justify-center text-white font-black text-xl">
-                            {{ $kemasanKeluarTotal > 0 ? round($kemasanNonProfit / $kemasanKeluarTotal * 100) : 0 }}%
-                        </div>
-                        <p class="text-xs font-bold text-slate-600 mt-2">NON-PROFIT</p>
-                    </div>
-                </div>
-            </div>
+        <div style="height: 300px;">
+            <canvas id="profitChart"></canvas>
         </div>
     </div>
 </div>
@@ -180,6 +165,7 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 function updateClock() {
     const now = new Date();
@@ -193,5 +179,46 @@ function updateClock() {
 }
 updateClock();
 setInterval(updateClock, 1000);
+
+// Profit Distribution Line Chart
+new Chart(document.getElementById('profitChart'), {
+    type: 'line',
+    data: {
+        labels: {!! json_encode(array_column($monthlyStats, 'month')) !!},
+        datasets: [
+            {
+                label: 'Profit',
+                data: {!! json_encode(array_column($monthlyStats, 'profit')) !!},
+                borderColor: '#22c55e',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            },
+            {
+                label: 'Non-Profit',
+                data: {!! json_encode(array_column($monthlyStats, 'nonProfit')) !!},
+                borderColor: '#f97316',
+                backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { font: { size: 11, weight: 'bold' } }
+            }
+        },
+        scales: { y: { beginAtZero: true } }
+    }
+});
 </script>
 @endsection

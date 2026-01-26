@@ -19,6 +19,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 
 // Inventory Routes
 Route::get('/asset-galon', [InventoryController::class, 'assetGalon'])->name('asset-galon');
+Route::post('/asset-galon', [InventoryController::class, 'assetGalonStore'])->name('asset-galon.store');
+Route::put('/asset-galon/{id}', [InventoryController::class, 'assetGalonUpdate'])->name('asset-galon.update');
+Route::delete('/asset-galon/{id}', [InventoryController::class, 'assetGalonDelete'])->name('asset-galon.destroy');
 
 // Kemasan Masuk
 Route::get('/kemasan-masuk', [InventoryController::class, 'kemasanMasuk'])->name('kemasan-masuk');

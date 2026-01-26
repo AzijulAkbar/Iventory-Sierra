@@ -78,9 +78,11 @@ class DashboardController extends Controller
             $month = now()->subMonths($i);
             $monthlyStats[] = [
                 'month' => $month->format('M'),
-                'masuk' => KemasanMasuk::whereYear('tanggal', $month->year)
+                'profit' => KemasanKeluar::where('is_profit', true)
+                    ->whereYear('tanggal', $month->year)
                     ->whereMonth('tanggal', $month->month)->sum('harga_inc_ppn') / 1000000,
-                'keluar' => KemasanKeluar::whereYear('tanggal', $month->year)
+                'nonProfit' => KemasanKeluar::where('is_profit', false)
+                    ->whereYear('tanggal', $month->year)
                     ->whereMonth('tanggal', $month->month)->sum('harga_inc_ppn') / 1000000
             ];
         }
