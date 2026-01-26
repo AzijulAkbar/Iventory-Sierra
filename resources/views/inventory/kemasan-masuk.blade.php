@@ -28,6 +28,61 @@
     </button>
 </div>
 
+<!-- Search & Filter Section -->
+<div class="glass-card rounded-3xl p-6 mb-6">
+    <form method="GET" action="{{ route('kemasan-masuk') }}" class="space-y-4">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-slate-800">Filter & Pencarian</h3>
+            <select name="year" onchange="this.form.submit()" class="px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                <option value="all" {{ $year == 'all' ? 'selected' : '' }}>Semua</option>
+                @foreach($years as $yearOption)
+                    <option value="{{ $yearOption }}" {{ $year == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
+                @endforeach
+            </select>
+        </div>
+        
+        <!-- General Search -->
+        <div class="mb-4">
+            <div class="relative">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari semua data (nama, barang, kebutuhan, tanggal...)" class="w-full px-4 py-3 pl-12 text-sm border-2 border-blue-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50">
+                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-500"></i>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+                <input type="date" name="search_tanggal" value="{{ request('search_tanggal') }}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pengirim</label>
+                <input type="text" name="search_pengirim" value="{{ request('search_pengirim') }}" placeholder="Cari pengirim..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Penerima</label>
+                <input type="text" name="search_penerima" value="{{ request('search_penerima') }}" placeholder="Cari penerima..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kebutuhan</label>
+                <input type="text" name="search_kebutuhan" value="{{ request('search_kebutuhan') }}" placeholder="Cari kebutuhan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Barang</label>
+                <input type="text" name="search_barang" value="{{ request('search_barang') }}" placeholder="Cari barang..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        
+        <div class="flex gap-2">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition text-sm">
+                <i class="fas fa-search mr-1"></i> Cari
+            </button>
+            <a href="{{ route('kemasan-masuk') }}" class="bg-slate-500 text-white px-4 py-2 rounded-xl hover:bg-slate-600 transition text-sm">
+                <i class="fas fa-refresh mr-1"></i> Reset
+            </a>
+        </div>
+    </form>
+</div>
+
 @php
     $groupedData = $data->groupBy(function($item) {
         return $item->tanggal->format('F Y');
@@ -86,7 +141,7 @@
                                         <button onclick="editItem({{ $item->id }}, '{{ $item->tanggal->format('Y-m-d') }}', '{{ $item->nama_pengirim }}', '{{ $item->nama_penerima }}', '{{ $item->kebutuhan_peruntukan }}', '{{ $item->deskripsi_barang }}', {{ $item->isi_pcs }}, {{ $item->satuan_dus }})" class="text-blue-600 hover:text-blue-800 mr-2">
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <form action="{{ route('kemasan-masuk.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                        <form action="{{ route('kemasan-masuk.delete', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 hover:text-red-800">
@@ -107,6 +162,22 @@
             </div>
         </div>
     @endforeach
+</div>
+
+<!-- Pagination -->
+<div class="mt-6 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+        <span class="text-sm text-slate-600">Tampilkan:</span>
+        <select name="per_page" onchange="window.location.href='{{ request()->url() }}?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(window.location.search)), per_page: this.value}).toString()" class="px-3 py-1 border border-slate-300 rounded-lg text-sm">
+            <option value="20" {{ request('per_page', 20) == 20 ? 'selected' : '' }}>20</option>
+            <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+            <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
+            <option value="all" {{ request('per_page') == 'all' ? 'selected' : '' }}>Semua</option>
+        </select>
+    </div>
+    @if(request('per_page') !== 'all')
+        {{ $data->appends(request()->query())->links() }}
+    @endif
 </div>
 
 <!-- Modal Form -->
@@ -132,7 +203,7 @@
                             <i class="fas fa-chevron-down text-slate-400"></i>
                         </div>
                         <div id="pengirim_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
-                            @foreach($pengirimList as $pengirim)
+                            @foreach($dropdownOptions['nama_pengirim'] as $pengirim)
                             <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
                                 <span onclick="selectItem('pengirim', '{{ $pengirim }}')" class="flex-1">{{ $pengirim }}</span>
                                 <button type="button" onclick="deleteContact('{{ $pengirim }}', 'pengirim')" class="text-red-600 hover:text-red-800 ml-2">
@@ -158,7 +229,7 @@
                             <i class="fas fa-chevron-down text-slate-400"></i>
                         </div>
                         <div id="penerima_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
-                            @foreach($penerimaList as $penerima)
+                            @foreach($dropdownOptions['nama_penerima'] as $penerima)
                             <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
                                 <span onclick="selectItem('penerima', '{{ $penerima }}')" class="flex-1">{{ $penerima }}</span>
                                 <button type="button" onclick="deleteContact('{{ $penerima }}', 'penerima')" class="text-red-600 hover:text-red-800 ml-2">
