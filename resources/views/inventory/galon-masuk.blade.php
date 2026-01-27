@@ -21,10 +21,71 @@
     <p class="text-3xl font-black text-blue-600">Rp {{ number_format($totalBulanIni, 0, ',', '.') }}</p>
 </div>
 
+@if(session('success'))
+<div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl mb-6">
+    <p class="font-semibold">{{ session('success') }}</p>
+</div>
+@endif
+
 <div class="flex justify-end mb-6">
-    <button class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
+    <button onclick="openModal()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
         <i class="fas fa-plus mr-2"></i> Input Masuk
     </button>
+</div>
+
+<!-- Search & Filter Section -->
+<div class="glass-card rounded-3xl p-6 mb-6">
+    <form method="GET" action="{{ route('galon-masuk') }}" class="space-y-4">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-slate-800">Filter & Pencarian</h3>
+            <select name="year" onchange="this.form.submit()" class="px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                <option value="all" {{ $year == 'all' ? 'selected' : '' }}>Semua</option>
+                @foreach($years as $yearOption)
+                    <option value="{{ $yearOption }}" {{ $year == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
+                @endforeach
+            </select>
+        </div>
+        
+        <!-- General Search -->
+        <div class="mb-4">
+            <div class="relative">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari semua data (nama, barang, kebutuhan, tanggal...)" class="w-full px-4 py-3 pl-12 text-sm border-2 border-blue-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50">
+                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-500"></i>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+                <input type="date" name="search_tanggal" value="{{ request('search_tanggal') }}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pengirim</label>
+                <input type="text" name="search_pengirim" value="{{ request('search_pengirim') }}" placeholder="Cari pengirim..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Penerima</label>
+                <input type="text" name="search_penerima" value="{{ request('search_penerima') }}" placeholder="Cari penerima..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kebutuhan</label>
+                <input type="text" name="search_kebutuhan" value="{{ request('search_kebutuhan') }}" placeholder="Cari kebutuhan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Barang</label>
+                <input type="text" name="search_barang" value="{{ request('search_barang') }}" placeholder="Cari barang..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        
+        <div class="flex gap-2">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition text-sm">
+                <i class="fas fa-search mr-1"></i> Cari
+            </button>
+            <a href="{{ route('galon-masuk') }}" class="bg-slate-500 text-white px-4 py-2 rounded-xl hover:bg-slate-600 transition text-sm">
+                <i class="fas fa-refresh mr-1"></i> Reset
+            </a>
+        </div>
+    </form>
 </div>
 
 @php
@@ -62,6 +123,7 @@
                                 <th class="p-5">Harga</th>
                                 <th class="p-5">PPN</th>
                                 <th class="p-5 font-bold text-slate-900">Harga Inc PPN</th>
+                                <th class="p-5 text-center">AKSI</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -76,11 +138,24 @@
                                     <td class="p-5 font-mono">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
                                     <td class="p-5 font-mono">Rp {{ number_format($item->ppn, 0, ',', '.') }}</td>
                                     <td class="p-5 font-bold text-blue-700">Rp {{ number_format($item->harga_inc_ppn, 0, ',', '.') }}</td>
+                                    <td class="p-5 text-center">
+                                        <button onclick="editItem({{ $item->id }}, '{{ $item->tanggal->format('Y-m-d') }}', '{{ $item->nama_pengirim }}', '{{ $item->nama_penerima }}', '{{ $item->kebutuhan_peruntukan }}', '{{ $item->deskripsi_barang }}', {{ $item->satuan_galon }})" class="text-blue-600 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ route('galon-masuk.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:text-red-800">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @endforeach
                             <tr class="bg-blue-50 font-bold text-blue-900">
                                 <td colspan="8" class="p-5 text-right">TOTAL BULAN {{ strtoupper($month) }}</td>
                                 <td class="p-5 font-mono">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
+                                <td></td>
                             </tr>
                         </tbody>
                     </table>
@@ -90,10 +165,130 @@
     @endforeach
 </div>
 
+<!-- Pagination -->
+<div class="mt-6 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+        <span class="text-sm text-slate-600">Tampilkan:</span>
+        <select name="per_page" onchange="window.location.href='{{ request()->url() }}?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(window.location.search)), per_page: this.value}).toString()" class="px-3 py-1 border border-slate-300 rounded-lg text-sm">
+            <option value="20" {{ request('per_page', 20) == 20 ? 'selected' : '' }}>20</option>
+            <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+            <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
+            <option value="all" {{ request('per_page') == 'all' ? 'selected' : '' }}>Semua</option>
+        </select>
+    </div>
+    @if(request('per_page') !== 'all')
+        {{ $data->appends(request()->query())->links() }}
+    @endif
+</div>
+
+<!-- Modal Form -->
+<div id="formModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-3xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <h3 id="modalTitle" class="text-2xl font-black mb-6">Tambah Data Galon Masuk</h3>
+        <form id="dataForm" method="POST" action="{{ route('galon-masuk.store') }}">
+            @csrf
+            <input type="hidden" id="formMethod" name="_method" value="">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Tanggal</label>
+                    <input type="date" name="tanggal" id="tanggal" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Pengirim</label>
+                    <input type="text" name="nama_pengirim" id="nama_pengirim" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Penerima</label>
+                    <input type="text" name="nama_penerima" id="nama_penerima" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                    <input type="text" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
+                    <input type="text" name="deskripsi_barang" id="deskripsi_barang" required value="Air Galon 19Lt" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Satuan (Galon)</label>
+                    <input type="number" name="satuan_galon" id="satuan_galon" required onchange="calculatePrice()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                <p class="text-sm font-bold text-slate-700 mb-2">Perhitungan Otomatis (Rp 18.000/galon + PPN 11%)</p>
+                <div class="grid grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <span class="text-slate-600">Harga:</span>
+                        <p id="preview_harga" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">PPN:</span>
+                        <p id="preview_ppn" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">Harga Inc PPN:</span>
+                        <p id="preview_inc" class="font-bold text-blue-700">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-6">
+                <button type="button" onclick="closeModal()" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-300 transition">
+                    Batal
+                </button>
+                <button type="submit" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 function toggleMonth(id) {
-    const element = document.getElementById(id);
-    element.classList.toggle('hidden');
+    document.getElementById(id).classList.toggle('hidden');
+}
+
+function openModal() {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Tambah Data Galon Masuk';
+    document.getElementById('dataForm').action = '{{ route("galon-masuk.store") }}';
+    document.getElementById('formMethod').value = '';
+    document.getElementById('dataForm').reset();
+    document.getElementById('deskripsi_barang').value = 'Air Galon 19Lt';
+}
+
+function closeModal() {
+    document.getElementById('formModal').classList.add('hidden');
+}
+
+function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, satuan) {
+    document.getElementById('formModal').classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Edit Data Galon Masuk';
+    document.getElementById('dataForm').action = '/galon-masuk/' + id;
+    document.getElementById('formMethod').value = 'PUT';
+    
+    document.getElementById('tanggal').value = tanggal;
+    document.getElementById('nama_pengirim').value = pengirim;
+    document.getElementById('nama_penerima').value = penerima;
+    document.getElementById('kebutuhan_peruntukan').value = kebutuhan;
+    document.getElementById('deskripsi_barang').value = barang;
+    document.getElementById('satuan_galon').value = satuan;
+    
+    calculatePrice();
+}
+
+function calculatePrice() {
+    const satuan = parseInt(document.getElementById('satuan_galon').value) || 0;
+    const harga = 18000 * satuan;
+    const ppn = Math.round(harga * 0.11);
+    const hargaInc = harga + ppn;
+    
+    document.getElementById('preview_harga').textContent = 'Rp ' + harga.toLocaleString('id-ID');
+    document.getElementById('preview_ppn').textContent = 'Rp ' + ppn.toLocaleString('id-ID');
+    document.getElementById('preview_inc').textContent = 'Rp ' + hargaInc.toLocaleString('id-ID');
 }
 </script>
 @endsection

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sierra Inventory System 2025</title>
+    <title>Login - Sierra Inventory System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -16,7 +16,7 @@
     <div class="w-full max-w-md fade-in">
         <div class="bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-2xl overflow-hidden">
             <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-12 text-center">
-                <h1 class="text-4xl font-black text-white tracking-tighter mb-2">SIERRA <span class="text-blue-200">2025</span></h1>
+                <h1 class="text-4xl font-black text-white tracking-tighter mb-2">SIERRA</h1>
                 <p class="text-blue-100 text-xs uppercase tracking-[0.3em]">Inventory System</p>
             </div>
             

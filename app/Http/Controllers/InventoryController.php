@@ -5,22 +5,142 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\AssetGalon;
 use App\Models\KemasanMasuk;
+use App\Models\KemasanKeluar;
 use App\Models\DropdownOption;
 use App\Http\Requests\KemasanMasukRequest;
-use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
-    public function assetGalon()
+    private $kemasanMasukPrices = [
+        'Classic Cup 220ml' => 14807,
+        'Botol compact 220ml' => 13784,
+        'Botol premium 350ml' => 29099,
+        'Classic botol 600ml' => 28073,
+        'Classic botol 1500ml' => 28500
+    ];
+
+    public function assetGalon(Request $request)
     {
-        $assets = AssetGalon::orderBy('tanggal', 'desc')->get();
+        $query = AssetGalon::query();
+        
+        // Filter tahun
+        $year = $request->get('year', date('Y'));
+        if ($year !== 'all') {
+            $query->whereYear('tanggal', $year);
+        }
+        
+        // General search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pengirim', 'like', '%' . $search . '%')
+                  ->orWhere('penerima', 'like', '%' . $search . '%')
+                  ->orWhere('deskripsi', 'like', '%' . $search . '%')
+                  ->orWhereDate('tanggal', $search);
+            });
+        }
+        
+        // Specific search filters
+        if ($request->filled('search_pengirim')) {
+            $query->where('pengirim', 'like', '%' . $request->search_pengirim . '%');
+        }
+        if ($request->filled('search_penerima')) {
+            $query->where('penerima', 'like', '%' . $request->search_penerima . '%');
+        }
+        if ($request->filled('search_deskripsi')) {
+            $query->where('deskripsi', 'like', '%' . $request->search_deskripsi . '%');
+        }
+        if ($request->filled('search_tanggal')) {
+            $query->whereDate('tanggal', $request->search_tanggal);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $assets = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
+        $years = AssetGalon::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
         $total = AssetGalon::sum('quantity');
-        return view('inventory.asset-galon', compact('assets', 'total'));
+        
+        return view('inventory.asset-galon', compact('assets', 'total', 'years', 'year'));
     }
 
-    public function kemasanMasuk()
+    public function assetGalonStore(Request $request)
     {
-        $data = KemasanMasuk::orderBy('tanggal', 'asc')->get();
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'pengirim' => 'required|string',
+            'penerima' => 'required|string',
+            'deskripsi' => 'required|string',
+            'quantity' => 'required|integer',
+        ]);
+
+        AssetGalon::create($validated);
+        return redirect()->route('asset-galon')->with('success', 'Data berhasil ditambahkan');
+    }
+
+    public function assetGalonUpdate(Request $request, $id)
+    {
+        $item = AssetGalon::findOrFail($id);
+        
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'pengirim' => 'required|string',
+            'penerima' => 'required|string',
+            'deskripsi' => 'required|string',
+            'quantity' => 'required|integer',
+        ]);
+
+        $item->update($validated);
+        return redirect()->route('asset-galon')->with('success', 'Data berhasil diupdate');
+    }
+
+    public function assetGalonDelete($id)
+    {
+        AssetGalon::findOrFail($id)->delete();
+        return redirect()->route('asset-galon')->with('success', 'Data berhasil dihapus');
+    }
+
+    public function kemasanMasuk(Request $request)
+    {
+        $query = KemasanMasuk::query();
+        
+        // Filter tahun
+        $year = $request->get('year', date('Y'));
+        if ($year !== 'all') {
+            $query->whereYear('tanggal', $year);
+        }
+        
+        // General search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama_pengirim', 'like', '%' . $search . '%')
+                  ->orWhere('nama_penerima', 'like', '%' . $search . '%')
+                  ->orWhere('kebutuhan_peruntukan', 'like', '%' . $search . '%')
+                  ->orWhere('deskripsi_barang', 'like', '%' . $search . '%')
+                  ->orWhereDate('tanggal', $search);
+            });
+        }
+        
+        // Specific search filters
+        if ($request->filled('search_pengirim')) {
+            $query->where('nama_pengirim', 'like', '%' . $request->search_pengirim . '%');
+        }
+        if ($request->filled('search_penerima')) {
+            $query->where('nama_penerima', 'like', '%' . $request->search_penerima . '%');
+        }
+        if ($request->filled('search_kebutuhan')) {
+            $query->where('kebutuhan_peruntukan', 'like', '%' . $request->search_kebutuhan . '%');
+        }
+        if ($request->filled('search_barang')) {
+            $query->where('deskripsi_barang', 'like', '%' . $request->search_barang . '%');
+        }
+        if ($request->filled('search_tanggal')) {
+            $query->whereDate('tanggal', $request->search_tanggal);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $data = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
+        $years = KemasanMasuk::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
+        
         $dropdownOptions = [
             'nama_pengirim' => DropdownOption::getOptions('nama_pengirim'),
             'nama_penerima' => DropdownOption::getOptions('nama_penerima'),
@@ -28,7 +148,8 @@ class InventoryController extends Controller
             'deskripsi_barang' => DropdownOption::getProductsWithPrice(),
             'isi_pcs' => DropdownOption::getOptions('isi_pcs'),
         ];
-        return view('inventory.kemasan-masuk', compact('data', 'dropdownOptions'));
+        
+        return view('inventory.kemasan-masuk', compact('data', 'dropdownOptions', 'years', 'year'));
     }
 
     public function storeKemasanMasuk(KemasanMasukRequest $request)
@@ -44,7 +165,7 @@ class InventoryController extends Controller
             'harga_exc_ppn' => $request->harga_exc_ppn,
             'ppn' => $request->ppn,
             'harga_inc_ppn' => $request->harga_inc_ppn,
-            'total' => 0 // Tidak digunakan lagi
+            'total' => 0
         ]);
 
         return redirect()->route('kemasan-masuk')->with('success', 'Data kemasan masuk berhasil ditambahkan!');
@@ -82,24 +203,6 @@ class InventoryController extends Controller
         $item->delete();
 
         return redirect()->route('kemasan-masuk')->with('success', 'Data kemasan masuk berhasil dihapus!');
-    }
-
-
-    public function kemasanKeluar(Request $request)
-    {
-        $data = \App\Models\KemasanKeluar::orderBy('tanggal', 'asc')->get();
-        
-        $totalProfit = $data->where('is_profit', true)->sum('harga_inc_ppn');
-        $totalNonProfit = $data->where('is_profit', false)->sum('harga_inc_ppn');
-        
-        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit'));
-    }
-
-    public function galonMasuk()
-    {
-        $data = \App\Models\GalonMasuk::orderBy('tanggal', 'asc')->get();
-        $totalKeseluruhan = $data->sum('harga_inc_ppn');
-        return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan'));
     }
 
     public function addDropdownOption(Request $request)
@@ -145,8 +248,419 @@ class InventoryController extends Controller
         return response()->json(['success' => false, 'message' => 'Menu tidak ditemukan']);
     }
 
-    public function galonKeluar()
+    public function kemasanKeluar(Request $request)
     {
-        return view('inventory.galon-keluar');
+        $query = KemasanKeluar::query();
+        
+        // Filter tahun
+        $year = $request->get('year', date('Y'));
+        if ($year !== 'all') {
+            $query->whereYear('tanggal', $year);
+        }
+        
+        // General search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama_pengirim', 'like', '%' . $search . '%')
+                  ->orWhere('nama_penerima', 'like', '%' . $search . '%')
+                  ->orWhere('kebutuhan_peruntukan', 'like', '%' . $search . '%')
+                  ->orWhere('deskripsi_barang', 'like', '%' . $search . '%')
+                  ->orWhereDate('tanggal', $search);
+            });
+        }
+        
+        // Specific search filters
+        if ($request->filled('search_pengirim')) {
+            $query->where('nama_pengirim', 'like', '%' . $request->search_pengirim . '%');
+        }
+        if ($request->filled('search_penerima')) {
+            $query->where('nama_penerima', 'like', '%' . $request->search_penerima . '%');
+        }
+        if ($request->filled('search_kebutuhan')) {
+            $query->where('kebutuhan_peruntukan', 'like', '%' . $request->search_kebutuhan . '%');
+        }
+        if ($request->filled('search_barang')) {
+            $query->where('deskripsi_barang', 'like', '%' . $request->search_barang . '%');
+        }
+        if ($request->filled('search_tanggal')) {
+            $query->whereDate('tanggal', $request->search_tanggal);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $data = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
+        $years = KemasanKeluar::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
+        
+        $totalProfit = $data->where('is_profit', true)->sum('harga_inc_ppn');
+        $totalNonProfit = $data->where('is_profit', false)->sum('harga_inc_ppn');
+        
+        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year'));
     }
+
+    public function kemasanKeluarStore(Request $request)
+    {
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'nama_pengirim' => 'required|string',
+            'nama_penerima' => 'required|string',
+            'kebutuhan_peruntukan' => 'required|string',
+            'deskripsi_barang' => 'required|string',
+            'isi_pcs' => 'required|integer',
+            'satuan_dus' => 'required|integer',
+        ]);
+
+        $pricing = $this->calculateKemasanKeluarPrice(
+            $validated['kebutuhan_peruntukan'],
+            $validated['deskripsi_barang'],
+            $validated['satuan_dus']
+        );
+
+        if (!$pricing) {
+            return redirect()->back()->with('error', 'Produk tidak tersedia untuk kategori ini');
+        }
+
+        KemasanKeluar::create(array_merge($validated, $pricing));
+        return redirect()->route('kemasan-keluar')->with('success', 'Data berhasil ditambahkan');
+    }
+
+    public function kemasanKeluarEdit($id)
+    {
+        $item = KemasanKeluar::findOrFail($id);
+        return response()->json($item);
+    }
+
+    public function kemasanKeluarUpdate(Request $request, $id)
+    {
+        $item = KemasanKeluar::findOrFail($id);
+        
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'nama_pengirim' => 'required|string',
+            'nama_penerima' => 'required|string',
+            'kebutuhan_peruntukan' => 'required|string',
+            'deskripsi_barang' => 'required|string',
+            'isi_pcs' => 'required|integer',
+            'satuan_dus' => 'required|integer',
+        ]);
+
+        $pricing = $this->calculateKemasanKeluarPrice(
+            $validated['kebutuhan_peruntukan'],
+            $validated['deskripsi_barang'],
+            $validated['satuan_dus']
+        );
+
+        if (!$pricing) {
+            return redirect()->back()->with('error', 'Produk tidak tersedia untuk kategori ini');
+        }
+
+        $item->update(array_merge($validated, $pricing));
+        return redirect()->route('kemasan-keluar')->with('success', 'Data berhasil diupdate');
+    }
+
+    public function kemasanKeluarDelete($id)
+    {
+        KemasanKeluar::findOrFail($id)->delete();
+        return redirect()->route('kemasan-keluar')->with('success', 'Data berhasil dihapus');
+    }
+
+    private function calculateKemasanKeluarPrice($kebutuhan, $barang, $satuan)
+    {
+        $nonProfitCategories = ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'];
+        
+        $profitPrices = [
+            'Koperasi INTI' => [
+                'Classic Cup 220ml' => 16396,
+                'Botol compact 220ml' => 16216,
+                'Botol premium 350ml' => 32432,
+                'Classic botol 600ml' => 31532,
+                'Classic botol 1500ml' => 31982
+            ],
+            'Corporate Secretary' => [
+                'Botol compact 220ml' => 38000,
+                'Botol premium 350ml' => 38000,
+            ],
+            'Grosir' => [
+                'Botol compact 220ml' => 17117,
+                'Botol premium 350ml' => 32432,
+                'Classic botol 600ml' => 31500,
+            ]
+        ];
+
+        $basePrice = 0;
+        $isProfit = !in_array($kebutuhan, $nonProfitCategories);
+
+        if ($isProfit) {
+            if (isset($profitPrices[$kebutuhan][$barang])) {
+                $basePrice = $profitPrices[$kebutuhan][$barang];
+            } else {
+                return null;
+            }
+        } else {
+            $basePrice = $this->kemasanMasukPrices[$barang] ?? 0;
+            if ($basePrice === 0) return null;
+        }
+
+        $totalExc = $basePrice * $satuan;
+        $ppn = round($totalExc * 0.11);
+        $totalInc = $totalExc + $ppn;
+
+        return [
+            'harga_exc_ppn' => $totalExc,
+            'ppn' => $ppn,
+            'harga_inc_ppn' => $totalInc,
+            'is_profit' => $isProfit
+        ];
+    }
+
+    public function galonMasuk(Request $request)
+    {
+        $query = \App\Models\GalonMasuk::query();
+        
+        // Filter tahun
+        $year = $request->get('year', date('Y'));
+        if ($year !== 'all') {
+            $query->whereYear('tanggal', $year);
+        }
+        
+        // General search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama_pengirim', 'like', '%' . $search . '%')
+                  ->orWhere('nama_penerima', 'like', '%' . $search . '%')
+                  ->orWhere('kebutuhan_peruntukan', 'like', '%' . $search . '%')
+                  ->orWhere('deskripsi_barang', 'like', '%' . $search . '%')
+                  ->orWhereDate('tanggal', $search);
+            });
+        }
+        
+        // Specific search filters
+        if ($request->filled('search_pengirim')) {
+            $query->where('nama_pengirim', 'like', '%' . $request->search_pengirim . '%');
+        }
+        if ($request->filled('search_penerima')) {
+            $query->where('nama_penerima', 'like', '%' . $request->search_penerima . '%');
+        }
+        if ($request->filled('search_kebutuhan')) {
+            $query->where('kebutuhan_peruntukan', 'like', '%' . $request->search_kebutuhan . '%');
+        }
+        if ($request->filled('search_barang')) {
+            $query->where('deskripsi_barang', 'like', '%' . $request->search_barang . '%');
+        }
+        if ($request->filled('search_tanggal')) {
+            $query->whereDate('tanggal', $request->search_tanggal);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $data = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
+        $years = \App\Models\GalonMasuk::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
+        $totalKeseluruhan = $data->sum('harga_inc_ppn');
+        
+        return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan', 'years', 'year'));
+    }
+
+    public function galonMasukStore(Request $request)
+    {
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'nama_pengirim' => 'nullable|string',
+            'nama_penerima' => 'required|string',
+            'kebutuhan_peruntukan' => 'required|string',
+            'deskripsi_barang' => 'required|string',
+            'satuan_galon' => 'required|integer',
+        ]);
+
+        $harga = 18000 * $validated['satuan_galon'];
+        $ppn = round($harga * 0.11);
+        $hargaInc = $harga + $ppn;
+
+        \App\Models\GalonMasuk::create(array_merge($validated, [
+            'harga' => $harga,
+            'ppn' => $ppn,
+            'harga_inc_ppn' => $hargaInc
+        ]));
+
+        return redirect()->route('galon-masuk')->with('success', 'Data berhasil ditambahkan');
+    }
+
+    public function galonMasukUpdate(Request $request, $id)
+    {
+        $item = \App\Models\GalonMasuk::findOrFail($id);
+        
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'nama_pengirim' => 'nullable|string',
+            'nama_penerima' => 'required|string',
+            'kebutuhan_peruntukan' => 'required|string',
+            'deskripsi_barang' => 'required|string',
+            'satuan_galon' => 'required|integer',
+        ]);
+
+        $harga = 18000 * $validated['satuan_galon'];
+        $ppn = round($harga * 0.11);
+        $hargaInc = $harga + $ppn;
+
+        $item->update(array_merge($validated, [
+            'harga' => $harga,
+            'ppn' => $ppn,
+            'harga_inc_ppn' => $hargaInc
+        ]));
+
+        return redirect()->route('galon-masuk')->with('success', 'Data berhasil diupdate');
+    }
+
+    public function galonMasukDelete($id)
+    {
+        \App\Models\GalonMasuk::findOrFail($id)->delete();
+        return redirect()->route('galon-masuk')->with('success', 'Data berhasil dihapus');
+    }
+
+    public function galonKeluar(Request $request)
+    {
+        $query = \App\Models\GalonKeluar::query();
+        
+        // Filter tahun
+        $year = $request->get('year', date('Y'));
+        if ($year !== 'all') {
+            $query->whereYear('tanggal', $year);
+        }
+        
+        // General search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama_pengirim', 'like', '%' . $search . '%')
+                  ->orWhere('nama_penerima', 'like', '%' . $search . '%')
+                  ->orWhere('kebutuhan_peruntukan', 'like', '%' . $search . '%')
+                  ->orWhere('deskripsi_barang', 'like', '%' . $search . '%')
+                  ->orWhereDate('tanggal', $search);
+            });
+        }
+        
+        // Specific search filters
+        if ($request->filled('search_pengirim')) {
+            $query->where('nama_pengirim', 'like', '%' . $request->search_pengirim . '%');
+        }
+        if ($request->filled('search_penerima')) {
+            $query->where('nama_penerima', 'like', '%' . $request->search_penerima . '%');
+        }
+        if ($request->filled('search_kebutuhan')) {
+            $query->where('kebutuhan_peruntukan', 'like', '%' . $request->search_kebutuhan . '%');
+        }
+        if ($request->filled('search_barang')) {
+            $query->where('deskripsi_barang', 'like', '%' . $request->search_barang . '%');
+        }
+        if ($request->filled('search_tanggal')) {
+            $query->whereDate('tanggal', $request->search_tanggal);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $data = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
+        $years = \App\Models\GalonKeluar::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
+        $totalKeseluruhan = $data->sum('harga_inc_ppn');
+        
+        return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan', 'years', 'year'));
+    }
+
+    public function galonKeluarStore(Request $request)
+    {
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'nama_pengirim' => 'required|string',
+            'nama_penerima' => 'nullable|string',
+            'kebutuhan_peruntukan' => 'required|string',
+            'deskripsi_barang' => 'required|string',
+            'satuan_galon' => 'required|integer',
+        ]);
+
+        $hargaPerLokasi = [
+            'Lantai 4 IPMS' => 20000,
+            'Lantai 4 DAPEN' => 20000,
+            'Lantai 3 MGIU' => 20000,
+            'Lantai 2 INTENS' => 20000,
+            'Lantai 2 IBP' => 20000,
+            'WBI' => 20000,
+            'Palasari IPMS produksi' => 20000,
+            'Palasari INTI Produksi' => 19000,
+            'Palasari ME Produksi' => 19000,
+            'Lantai 10' => 19000,
+            'Lantai 9' => 19000,
+            'Lantai 1 Lobby' => 19000,
+            'ME' => 19000,
+            'GEDUNG GKL' => 19000,
+            'SEJATI' => 19000,
+            'DOKUMEN' => 19000,
+            'GUDANG' => 19000,
+            'Lantai 3 MBIP' => 9910
+        ];
+
+        $hargaPerGalon = $hargaPerLokasi[$validated['kebutuhan_peruntukan']] ?? 20000;
+        $hargaExc = $hargaPerGalon * $validated['satuan_galon'];
+        $ppn = round($hargaExc * 0.11);
+        $hargaInc = $hargaExc + $ppn;
+
+        \App\Models\GalonKeluar::create(array_merge($validated, [
+            'harga_exc_ppn' => $hargaExc,
+            'ppn' => $ppn,
+            'harga_inc_ppn' => $hargaInc
+        ]));
+
+        return redirect()->route('galon-keluar')->with('success', 'Data berhasil ditambahkan');
+    }
+
+    public function galonKeluarUpdate(Request $request, $id)
+    {
+        $item = \App\Models\GalonKeluar::findOrFail($id);
+        
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'nama_pengirim' => 'required|string',
+            'nama_penerima' => 'nullable|string',
+            'kebutuhan_peruntukan' => 'required|string',
+            'deskripsi_barang' => 'required|string',
+            'satuan_galon' => 'required|integer',
+        ]);
+
+        $hargaPerLokasi = [
+            'Lantai 4 IPMS' => 20000,
+            'Lantai 4 DAPEN' => 20000,
+            'Lantai 3 MGIU' => 20000,
+            'Lantai 2 INTENS' => 20000,
+            'Lantai 2 IBP' => 20000,
+            'WBI' => 20000,
+            'Palasari IPMS produksi' => 20000,
+            'Palasari INTI Produksi' => 19000,
+            'Palasari ME Produksi' => 19000,
+            'Lantai 10' => 19000,
+            'Lantai 9' => 19000,
+            'Lantai 1 Lobby' => 19000,
+            'ME' => 19000,
+            'GEDUNG GKL' => 19000,
+            'SEJATI' => 19000,
+            'DOKUMEN' => 19000,
+            'GUDANG' => 19000,
+            'Lantai 3 MBIP' => 9910
+        ];
+
+        $hargaPerGalon = $hargaPerLokasi[$validated['kebutuhan_peruntukan']] ?? 20000;
+        $hargaExc = $hargaPerGalon * $validated['satuan_galon'];
+        $ppn = round($hargaExc * 0.11);
+        $hargaInc = $hargaExc + $ppn;
+
+        $item->update(array_merge($validated, [
+            'harga_exc_ppn' => $hargaExc,
+            'ppn' => $ppn,
+            'harga_inc_ppn' => $hargaInc
+        ]));
+
+        return redirect()->route('galon-keluar')->with('success', 'Data berhasil diupdate');
+    }
+
+    public function galonKeluarDelete($id)
+    {
+        \App\Models\GalonKeluar::findOrFail($id)->delete();
+        return redirect()->route('galon-keluar')->with('success', 'Data berhasil dihapus');
+    }
+
+
 }

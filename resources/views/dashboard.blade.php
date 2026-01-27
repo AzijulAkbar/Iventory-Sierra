@@ -14,84 +14,158 @@
     </div>
 </div>
 
-<!-- Stats Cards -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-    <div class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-        <div class="flex justify-between items-start mb-4">
-            <div class="p-3 bg-blue-100 text-blue-600 rounded-2xl"><i class="fas fa-wine-bottle text-xl"></i></div>
-            <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">+4.5%</span>
+<!-- Main Balance Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+    <div class="glass-card p-6 rounded-3xl shadow-lg border-l-4 border-green-500">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-slate-500 uppercase tracking-wider">Total Pemasukan</p>
+            <i class="fas fa-arrow-down text-green-500 text-xl"></i>
         </div>
-        <p class="text-sm text-slate-500 font-medium">Stok Kemasan</p>
-        <h3 class="text-3xl font-black mt-1">435 <span class="text-sm text-slate-400 font-normal tracking-tight">Dus</span></h3>
+        <p class="text-3xl font-black text-green-600">Rp {{ number_format($totalMasuk, 0, ',', '.') }}</p>
+        <p class="text-xs text-slate-500 mt-2">Kemasan + Galon</p>
     </div>
     
-    <div class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-        <div class="flex justify-between items-start mb-4">
-            <div class="p-3 bg-indigo-100 text-indigo-600 rounded-2xl"><i class="fas fa-fill-drip text-xl"></i></div>
-            <span class="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-full">Stabil</span>
+    <div class="glass-card p-6 rounded-3xl shadow-lg border-l-4 border-orange-500">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-slate-500 uppercase tracking-wider">Total Pengeluaran</p>
+            <i class="fas fa-arrow-up text-orange-500 text-xl"></i>
         </div>
-        <p class="text-sm text-slate-500 font-medium">Stok Galon</p>
-        <h3 class="text-3xl font-black mt-1">35 <span class="text-sm text-slate-400 font-normal tracking-tight">Pcs</span></h3>
+        <p class="text-3xl font-black text-orange-600">Rp {{ number_format($totalKeluar, 0, ',', '.') }}</p>
+        <p class="text-xs text-slate-500 mt-2">Kemasan + Galon</p>
     </div>
     
-    <div class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-        <div class="flex justify-between items-start mb-4">
-            <div class="p-3 bg-orange-100 text-orange-600 rounded-2xl"><i class="fas fa-box text-xl"></i></div>
-            <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded-full">135 Pcs</span>
+    <div class="glass-card p-6 rounded-3xl shadow-lg border-l-4 {{ $overallBalance >= 0 ? 'border-blue-500' : 'border-red-500' }}">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-slate-500 uppercase tracking-wider">Balance Keseluruhan</p>
+            <i class="fas fa-balance-scale {{ $overallBalance >= 0 ? 'text-blue-500' : 'text-red-500' }} text-xl"></i>
         </div>
-        <p class="text-sm text-slate-500 font-medium">Asset di Luar</p>
-        <h3 class="text-3xl font-black mt-1">45 <span class="text-sm text-slate-400 font-normal tracking-tight">Titik</span></h3>
-    </div>
-    
-    <div class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-        <div class="flex justify-between items-start mb-4">
-            <div class="p-3 bg-purple-100 text-purple-600 rounded-2xl"><i class="fas fa-file-invoice-dollar text-xl"></i></div>
-            <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">PPN 11%</span>
-        </div>
-        <p class="text-sm text-slate-500 font-medium">Potensi PPN</p>
-        <h3 class="text-2xl font-black mt-1 text-purple-700">Rp 1,4M</h3>
+        <p class="text-3xl font-black {{ $overallBalance >= 0 ? 'text-blue-600' : 'text-red-600' }}">Rp {{ number_format($overallBalance, 0, ',', '.') }}</p>
+        <p class="text-xs text-slate-500 mt-2">{{ $overallBalance >= 0 ? 'Profit' : 'Loss' }}</p>
     </div>
 </div>
 
-<!-- Recent Transactions Table -->
-<div class="glass-card rounded-3xl overflow-hidden shadow-sm">
-    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-            <h3 class="text-xl font-bold">Arus Barang Terbaru</h3>
-            <p class="text-sm text-slate-500">5 Transaksi terakhir lintas kategori</p>
+<!-- Kemasan Stats -->
+<div class="mb-6">
+    <h3 class="text-lg font-black mb-4 flex items-center"><i class="fas fa-wine-bottle text-blue-600 mr-2"></i> Statistik Air Kemasan</h3>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Masuk Total</p>
+            <p class="text-xl font-black text-green-600">Rp {{ number_format($kemasanMasukTotal, 0, ',', '.') }}</p>
         </div>
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Keluar Total</p>
+            <p class="text-xl font-black text-orange-600">Rp {{ number_format($kemasanKeluarTotal, 0, ',', '.') }}</p>
+        </div>
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Profit</p>
+            <p class="text-xl font-black text-green-700">Rp {{ number_format($kemasanProfit, 0, ',', '.') }}</p>
+        </div>
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Non-Profit</p>
+            <p class="text-xl font-black text-blue-700">Rp {{ number_format($kemasanNonProfit, 0, ',', '.') }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Galon Stats -->
+<div class="mb-6">
+    <h3 class="text-lg font-black mb-4 flex items-center"><i class="fas fa-fill-drip text-indigo-600 mr-2"></i> Statistik Air Galon</h3>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Masuk Total</p>
+            <p class="text-xl font-black text-green-600">Rp {{ number_format($galonMasukTotal, 0, ',', '.') }}</p>
+        </div>
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Keluar Total</p>
+            <p class="text-xl font-black text-orange-600">Rp {{ number_format($galonKeluarTotal, 0, ',', '.') }}</p>
+        </div>
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Asset Galon</p>
+            <p class="text-xl font-black text-purple-600">{{ $totalAssetGalon }} Pcs</p>
+        </div>
+        <div class="glass-card p-5 rounded-2xl">
+            <p class="text-xs text-slate-500 uppercase mb-1">Lokasi Asset</p>
+            <p class="text-xl font-black text-purple-600">{{ $assetLocations }} Titik</p>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Balance Comparison -->
+    <div class="glass-card p-6 rounded-3xl">
+        <h3 class="text-lg font-black mb-4">Balance Comparison</h3>
+        <div class="space-y-4">
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="font-semibold">Kemasan Balance</span>
+                    <span class="font-bold {{ $kemasanBalance >= 0 ? 'text-green-600' : 'text-red-600' }}">Rp {{ number_format($kemasanBalance, 0, ',', '.') }}</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3">
+                    <div class="{{ $kemasanBalance >= 0 ? 'bg-green-500' : 'bg-red-500' }} h-3 rounded-full" style="width: {{ min(abs($kemasanBalance) / max($kemasanMasukTotal, 1) * 100, 100) }}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="font-semibold">Galon Balance</span>
+                    <span class="font-bold {{ $galonBalance >= 0 ? 'text-green-600' : 'text-red-600' }}">Rp {{ number_format($galonBalance, 0, ',', '.') }}</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3">
+                    <div class="{{ $galonBalance >= 0 ? 'bg-green-500' : 'bg-red-500' }} h-3 rounded-full" style="width: {{ min(abs($galonBalance) / max($galonMasukTotal, 1) * 100, 100) }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profit Distribution -->
+    <div class="glass-card p-6 rounded-3xl">
+        <h3 class="text-lg font-black mb-4">Distribusi Kemasan Keluar</h3>
+        <div style="height: 300px;">
+            <canvas id="profitChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="glass-card rounded-3xl overflow-hidden shadow-sm">
+    <div class="p-6 border-b border-slate-100">
+        <h3 class="text-xl font-black">Transaksi Terbaru</h3>
+        <p class="text-sm text-slate-500">8 Transaksi terakhir lintas kategori</p>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left">
             <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase tracking-widest">
                 <tr>
-                    <th class="px-8 py-4">Status</th>
-                    <th class="px-8 py-4">Item</th>
-                    <th class="px-8 py-4">Penerima</th>
-                    <th class="px-8 py-4 text-right">Qty</th>
-                    <th class="px-8 py-4 text-right">Total (Inc PPN)</th>
+                    <th class="px-6 py-4">Tanggal</th>
+                    <th class="px-6 py-4">Kategori</th>
+                    <th class="px-6 py-4">Item</th>
+                    <th class="px-6 py-4">Penerima/Lokasi</th>
+                    <th class="px-6 py-4 text-right">Qty</th>
+                    <th class="px-6 py-4 text-right">Total</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
+                @foreach($recentTransactions as $trans)
                 <tr class="hover:bg-slate-50/50">
-                    <td class="px-8 py-5"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase">Masuk</span></td>
-                    <td class="px-8 py-5 font-semibold">Galon 19Lt Isi</td>
-                    <td class="px-8 py-5">Geusan (Moch Toha)</td>
-                    <td class="px-8 py-5 text-right font-mono">50</td>
-                    <td class="px-8 py-5 text-right font-bold text-blue-600">Rp 550.005</td>
+                    <td class="px-6 py-4 text-xs text-slate-500">{{ $trans['tanggal']->format('d/m/Y') }}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase
+                            {{ str_contains($trans['type'], 'Masuk') ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700' }}">
+                            {{ $trans['type'] }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 font-semibold">{{ $trans['item'] }}</td>
+                    <td class="px-6 py-4">{{ $trans['penerima'] }}</td>
+                    <td class="px-6 py-4 text-right font-mono text-xs">{{ $trans['qty'] }}</td>
+                    <td class="px-6 py-4 text-right font-bold text-blue-600">Rp {{ number_format($trans['total'], 0, ',', '.') }}</td>
                 </tr>
-                <tr class="hover:bg-slate-50/50">
-                    <td class="px-8 py-5"><span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase">Keluar</span></td>
-                    <td class="px-8 py-5 font-semibold">Botol Compact 220ml</td>
-                    <td class="px-8 py-5">Sobur (UKRI)</td>
-                    <td class="px-8 py-5 text-right font-mono">24</td>
-                    <td class="px-8 py-5 text-right font-bold text-blue-600">Rp 367.205</td>
-                </tr>
+                @endforeach
             </tbody>
         </table>
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 function updateClock() {
     const now = new Date();
@@ -105,5 +179,46 @@ function updateClock() {
 }
 updateClock();
 setInterval(updateClock, 1000);
+
+// Profit Distribution Line Chart
+new Chart(document.getElementById('profitChart'), {
+    type: 'line',
+    data: {
+        labels: {!! json_encode(array_column($monthlyStats, 'month')) !!},
+        datasets: [
+            {
+                label: 'Profit',
+                data: {!! json_encode(array_column($monthlyStats, 'profit')) !!},
+                borderColor: '#22c55e',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            },
+            {
+                label: 'Non-Profit',
+                data: {!! json_encode(array_column($monthlyStats, 'nonProfit')) !!},
+                borderColor: '#f97316',
+                backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { font: { size: 11, weight: 'bold' } }
+            }
+        },
+        scales: { y: { beginAtZero: true } }
+    }
+});
 </script>
 @endsection

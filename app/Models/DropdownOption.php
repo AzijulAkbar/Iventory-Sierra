@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class DropdownOption extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['category', 'value', 'harga_satuan'];
 
     public static function getOptions($category)
