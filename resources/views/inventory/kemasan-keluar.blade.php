@@ -27,15 +27,19 @@
 </div>
 
 @if(session('success'))
-<div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl mb-6">
-    <p class="font-semibold">{{ session('success') }}</p>
-</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        showSuccess('{{ session('success') }}');
+    });
+</script>
 @endif
 
 @if(session('error'))
-<div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-xl mb-6">
-    <p class="font-semibold">{{ session('error') }}</p>
-</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        showError('{{ session('error') }}');
+    });
+</script>
 @endif
 
 <div class="flex justify-end gap-3 mb-6">
@@ -131,7 +135,7 @@
                                 <th class="p-5">TANGGAL</th>
                                 <th class="p-5">PENGIRIM</th>
                                 <th class="p-5">PENERIMA</th>
-                                <th class="p-5">KEBUTUHAN & PERUNTUKAN</th>
+                                <th class="p-5">Customer</th>
                                 <th class="p-5">DESKRIPSI BARANG</th>
                                 <th class="p-5 text-center">ISI (Pcs)</th>
                                 <th class="p-5 text-center">SATUAN (DUS)</th>
@@ -166,10 +170,10 @@
                                         <button onclick="editItem({{ $item->id }}, '{{ $item->tanggal->format('Y-m-d') }}', '{{ $item->nama_pengirim }}', '{{ $item->nama_penerima }}', '{{ $item->kebutuhan_peruntukan }}', '{{ $item->deskripsi_barang }}', {{ $item->isi_pcs }}, {{ $item->satuan_dus }})" class="text-orange-600 hover:text-orange-800 mr-2">
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <form action="{{ route('kemasan-keluar.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                        <form action="{{ route('kemasan-keluar.destroy', $item->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-800">
+                                            <button type="button" onclick="showConfirm('Hapus Data?', 'Data yang dihapus tidak dapat dikembalikan!', () => this.closest('form').submit())" class="text-red-600 hover:text-red-800">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>
@@ -221,14 +225,58 @@
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Pengirim</label>
-                    <input type="text" name="nama_pengirim" id="nama_pengirim" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                    <input type="hidden" name="nama_pengirim" id="nama_pengirim" required>
+                    <div class="relative">
+                        <div onclick="toggleDropdown('pengirim')" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="pengirim_display" class="text-slate-400">Pilih Pengirim</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="pengirim_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            @foreach($dropdownOptions['nama_pengirim'] as $pengirim)
+                            <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                <span onclick="selectItem('pengirim', '{{ $pengirim }}')" class="flex-1">{{ $pengirim }}</span>
+                                <button type="button" onclick="deleteContact('{{ $pengirim }}', 'pengirim')" class="text-red-600 hover:text-red-800 ml-2">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                            @endforeach
+                            <div class="p-2 bg-slate-50 flex gap-2">
+                                <input type="text" id="new_pengirim" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('pengirim');}">
+                                <button type="button" onclick="addNewContact('pengirim')" class="px-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Penerima</label>
-                    <input type="text" name="nama_penerima" id="nama_penerima" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                    <input type="hidden" name="nama_penerima" id="nama_penerima" required>
+                    <div class="relative">
+                        <div onclick="toggleDropdown('penerima')" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="penerima_display" class="text-slate-400">Pilih Penerima</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="penerima_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            @foreach($dropdownOptions['nama_penerima'] as $penerima)
+                            <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                <span onclick="selectItem('penerima', '{{ $penerima }}')" class="flex-1">{{ $penerima }}</span>
+                                <button type="button" onclick="deleteContact('{{ $penerima }}', 'penerima')" class="text-red-600 hover:text-red-800 ml-2">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                            @endforeach
+                            <div class="p-2 bg-slate-50 flex gap-2">
+                                <input type="text" id="new_penerima" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('penerima');}">
+                                <button type="button" onclick="addNewContact('penerima')" class="px-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Customer</label>
                     <select name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required onchange="updateProductOptions()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
                         <option value="">Pilih Kategori</option>
                         <option value="Koperasi INTI">Koperasi INTI</option>
@@ -297,15 +345,15 @@ const profitPrices = {
         'Classic botol 1500ml': 31982
     },
     'Corporate Secretary': {
-        'Classic Cup 220ml': 16396,
-        'Botol compact 220ml': 16216,
+        'Classic Cup 220ml': 17117,
+        'Botol compact 220ml': 17117,
         'Botol premium 350ml': 32432,
         'Classic botol 600ml': 31532,
         'Classic botol 1500ml': 31982
     },
     'Grosir': {
-        'Classic Cup 220ml': 16396,
-        'Botol compact 220ml': 16216,
+        'Classic Cup 220ml': 17117,
+        'Botol compact 220ml': 17117,
         'Botol premium 350ml': 32432,
         'Classic botol 600ml': 31532,
         'Classic botol 1500ml': 31982
@@ -339,6 +387,14 @@ function openModalProfit() {
     document.getElementById('formMethod').value = '';
     document.getElementById('dataForm').reset();
     
+    // Reset dropdown displays
+    document.getElementById('pengirim_display').textContent = 'Pilih Pengirim';
+    document.getElementById('pengirim_display').classList.add('text-slate-400');
+    document.getElementById('pengirim_display').classList.remove('text-slate-900');
+    document.getElementById('penerima_display').textContent = 'Pilih Penerima';
+    document.getElementById('penerima_display').classList.add('text-slate-400');
+    document.getElementById('penerima_display').classList.remove('text-slate-900');
+    
     const select = document.getElementById('kebutuhan_peruntukan');
     select.innerHTML = '<option value="">Pilih Kategori</option>' +
         '<option value="Koperasi INTI">Koperasi INTI</option>' +
@@ -357,6 +413,14 @@ function openModalNonProfit() {
     document.getElementById('dataForm').action = '{{ route("kemasan-keluar.store") }}';
     document.getElementById('formMethod').value = '';
     document.getElementById('dataForm').reset();
+    
+    // Reset dropdown displays
+    document.getElementById('pengirim_display').textContent = 'Pilih Pengirim';
+    document.getElementById('pengirim_display').classList.add('text-slate-400');
+    document.getElementById('pengirim_display').classList.remove('text-slate-900');
+    document.getElementById('penerima_display').textContent = 'Pilih Penerima';
+    document.getElementById('penerima_display').classList.add('text-slate-400');
+    document.getElementById('penerima_display').classList.remove('text-slate-900');
     
     const select = document.getElementById('kebutuhan_peruntukan');
     select.innerHTML = '<option value="">Pilih Kategori</option>' +
@@ -383,7 +447,15 @@ function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satua
     
     document.getElementById('tanggal').value = tanggal;
     document.getElementById('nama_pengirim').value = pengirim;
+    document.getElementById('pengirim_display').textContent = pengirim;
+    document.getElementById('pengirim_display').classList.remove('text-slate-400');
+    document.getElementById('pengirim_display').classList.add('text-slate-900');
+    
     document.getElementById('nama_penerima').value = penerima;
+    document.getElementById('penerima_display').textContent = penerima;
+    document.getElementById('penerima_display').classList.remove('text-slate-400');
+    document.getElementById('penerima_display').classList.add('text-slate-900');
+    
     document.getElementById('kebutuhan_peruntukan').value = kebutuhan;
     document.getElementById('isi_pcs').value = isi;
     document.getElementById('satuan_dus').value = satuan;
@@ -449,5 +521,107 @@ function calculatePrice() {
         document.getElementById('preview_inc').textContent = 'Rp 0';
     }
 }
+
+function toggleDropdown(type) {
+    const dropdown = document.getElementById(type + '_dropdown');
+    dropdown.classList.toggle('hidden');
+}
+
+function selectItem(type, value) {
+    document.getElementById('nama_' + type).value = value;
+    document.getElementById(type + '_display').textContent = value;
+    document.getElementById(type + '_display').classList.remove('text-slate-400');
+    document.getElementById(type + '_display').classList.add('text-slate-900');
+    document.getElementById(type + '_dropdown').classList.add('hidden');
+}
+
+function addNewContact(type) {
+    const input = document.getElementById('new_' + type);
+    const nama = input.value.trim();
+    
+    if (nama) {
+        fetch('/api/dropdown-option', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ 
+                category: 'nama_' + type, 
+                value: nama 
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const dropdown = document.getElementById(type + '_dropdown');
+                const lastItem = dropdown.querySelector('.bg-slate-50');
+                const newItem = document.createElement('div');
+                newItem.className = 'flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100';
+                newItem.innerHTML = `<span onclick="selectItem('${type}', '${nama}')" class="flex-1">${nama}</span><button type="button" onclick="deleteContact('${nama}', '${type}')" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>`;
+                dropdown.insertBefore(newItem, lastItem);
+                
+                selectItem(type, nama);
+                input.value = '';
+                showSuccess('Menu berhasil ditambahkan!');
+            } else {
+                showError(data.message || 'Gagal menambahkan menu');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Terjadi kesalahan saat menambahkan menu');
+        });
+    }
+}
+
+function deleteContact(nama, type) {
+    showConfirm('Hapus Menu?', 'Hapus "' + nama + '" dari daftar?', () => {
+        fetch('/api/dropdown-option/delete', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ 
+                category: 'nama_' + type, 
+                value: nama 
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const dropdown = document.getElementById(type + '_dropdown');
+                const items = dropdown.querySelectorAll('.flex.justify-between');
+                items.forEach(item => {
+                    if (item.textContent.includes(nama)) {
+                        item.remove();
+                    }
+                });
+                
+                if (document.getElementById('nama_' + type).value === nama) {
+                    document.getElementById('nama_' + type).value = '';
+                    document.getElementById(type + '_display').textContent = 'Pilih ' + (type === 'pengirim' ? 'Pengirim' : 'Penerima');
+                    document.getElementById(type + '_display').classList.add('text-slate-400');
+                    document.getElementById(type + '_display').classList.remove('text-slate-900');
+                }
+                showSuccess('Menu berhasil dihapus!');
+            } else {
+                showError(data.message || 'Gagal menghapus menu');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Terjadi kesalahan saat menghapus menu');
+        });
+    });
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.relative')) {
+        document.getElementById('pengirim_dropdown').classList.add('hidden');
+        document.getElementById('penerima_dropdown').classList.add('hidden');
+    }
+});
 </script>
 @endsection

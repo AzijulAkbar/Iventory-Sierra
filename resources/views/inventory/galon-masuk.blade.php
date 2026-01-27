@@ -22,9 +22,19 @@
 </div>
 
 @if(session('success'))
-<div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl mb-6">
-    <p class="font-semibold">{{ session('success') }}</p>
-</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        showSuccess('{{ session('success') }}');
+    });
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        showError('{{ session('error') }}');
+    });
+</script>
 @endif
 
 <div class="flex justify-end mb-6">
@@ -117,7 +127,7 @@
                                 <th class="p-5">TANGGAL</th>
                                 <th class="p-5">NAMA PENGIRIM</th>
                                 <th class="p-5">NAMA PENERIMA</th>
-                                <th class="p-5">KEBUTUHAN & PERUNTUKAN</th>
+                                <th class="p-5">Customer</th>
                                 <th class="p-5">DESKRIPSI BARANG</th>
                                 <th class="p-5 text-center">SATUAN (Galon)</th>
                                 <th class="p-5">Harga</th>
@@ -142,10 +152,10 @@
                                         <button onclick="editItem({{ $item->id }}, '{{ $item->tanggal->format('Y-m-d') }}', '{{ $item->nama_pengirim }}', '{{ $item->nama_penerima }}', '{{ $item->kebutuhan_peruntukan }}', '{{ $item->deskripsi_barang }}', {{ $item->satuan_galon }})" class="text-blue-600 hover:text-blue-800 mr-2">
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <form action="{{ route('galon-masuk.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                                        <form action="{{ route('galon-masuk.destroy', $item->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-800">
+                                            <button type="button" onclick="showConfirm('Hapus Data?', 'Data yang dihapus tidak dapat dikembalikan!', () => this.closest('form').submit())" class="text-red-600 hover:text-red-800">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>
@@ -203,7 +213,7 @@
                     <input type="text" name="nama_penerima" id="nama_penerima" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Customer</label>
                     <input type="text" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
                 <div class="col-span-2">

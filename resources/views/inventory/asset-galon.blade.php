@@ -9,9 +9,19 @@
 </div>
 
 @if(session('success'))
-<div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl mb-6">
-    <p class="font-semibold">{{ session('success') }}</p>
-</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        showSuccess('{{ session('success') }}');
+    });
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        showError('{{ session('error') }}');
+    });
+</script>
 @endif
 
 <div class="flex justify-end mb-6">
@@ -97,10 +107,10 @@
                             <button onclick="editItem({{ $asset->id }}, '{{ $asset->tanggal->format('Y-m-d') }}', '{{ $asset->pengirim }}', '{{ $asset->penerima }}', '{{ $asset->deskripsi }}', {{ $asset->quantity }})" class="text-slate-600 hover:text-slate-800 mr-2">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <form action="{{ route('asset-galon.destroy', $asset->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus data ini?')">
+                            <form action="{{ route('asset-galon.destroy', $asset->id) }}" method="POST" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-red-600 hover:text-red-800">
+                                <button type="button" onclick="showConfirm('Hapus Data?', 'Data yang dihapus tidak dapat dikembalikan!', () => this.closest('form').submit())" class="text-red-600 hover:text-red-800">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>

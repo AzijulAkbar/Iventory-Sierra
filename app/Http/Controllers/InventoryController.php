@@ -141,6 +141,7 @@ class InventoryController extends Controller
         $data = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
         $years = KemasanMasuk::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
         
+        // Use DropdownOption model for dynamic dropdown data
         $dropdownOptions = [
             'nama_pengirim' => DropdownOption::getOptions('nama_pengirim'),
             'nama_penerima' => DropdownOption::getOptions('nama_penerima'),
@@ -294,7 +295,13 @@ class InventoryController extends Controller
         $totalProfit = $data->where('is_profit', true)->sum('harga_inc_ppn');
         $totalNonProfit = $data->where('is_profit', false)->sum('harga_inc_ppn');
         
-        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year'));
+        // Add dropdown options for kemasan keluar
+        $dropdownOptions = [
+            'nama_pengirim' => DropdownOption::getOptions('nama_pengirim'),
+            'nama_penerima' => DropdownOption::getOptions('nama_penerima'),
+        ];
+        
+        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year', 'dropdownOptions'));
     }
 
     public function kemasanKeluarStore(Request $request)
