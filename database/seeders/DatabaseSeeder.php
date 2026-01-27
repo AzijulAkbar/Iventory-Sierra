@@ -22,11 +22,5 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@sierra.com',
             'password' => bcrypt('password')
         ]);
-        
-        $this->call(AssetGalonSeeder::class);
-        $this->call(KemasanMasukSeeder::class);
-        $this->call(KemasanKeluarSeeder::class);
-        $this->call(GalonMasukSeeder::class);
-        $this->call(GalonKeluarSeeder::class);
     }
 }

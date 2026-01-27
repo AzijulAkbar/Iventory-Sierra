@@ -326,12 +326,31 @@ class InventoryController extends Controller
         return redirect()->route('galon-masuk')->with('success', 'Data berhasil dihapus');
     }
 
-    public function galonKeluar()
+    public function galonKeluar(Request $request)
     {
-        $data = \App\Models\GalonKeluar::orderBy('tanggal', 'desc')->get();
+        $search = $request->search;
+
+        $data = \App\Models\GalonKeluar::when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_pengirim', 'like', "%{$search}%")
+                    ->orWhere('nama_penerima', 'like', "%{$search}%")
+                    ->orWhere('kebutuhan_peruntukan', 'like', "%{$search}%")
+                    ->orWhere('deskripsi_barang', 'like', "%{$search}%")
+                    ->orWhereDate('tanggal', $search);
+                });
+            })
+            ->orderBy('tanggal', 'desc')
+            ->get();
+
         $totalKeseluruhan = $data->sum('harga_inc_ppn');
-        return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan'));
+
+        return view('inventory.galon-keluar', compact(
+            'data',
+            'totalKeseluruhan',
+            'search'
+        ));
     }
+
 
     public function galonKeluarStore(Request $request)
     {
