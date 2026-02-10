@@ -118,15 +118,81 @@
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Pengirim</label>
-                    <input type="text" name="nama_pengirim" id="nama_pengirim" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="hidden" name="nama_pengirim" id="nama_pengirim">
+                    <div class="relative">
+                        <div onclick="toggleDropdown('pengirim', event)" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="pengirim_display" class="text-slate-400">Pilih Pengirim</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="pengirim_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            @foreach($pengirimList as $pengirim)
+                            <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                <span onclick="selectItem('pengirim', '{{ $pengirim }}')" class="flex-1">{{ $pengirim }}</span>
+                                <button type="button" onclick="deleteContact('{{ $pengirim }}', 'pengirim')" class="text-red-600 hover:text-red-800 ml-2">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                            @endforeach
+                            <div class="p-2 bg-slate-50 flex gap-2">
+                                <input type="text" id="new_pengirim" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('pengirim');}">
+                                <button type="button" onclick="addNewContact('pengirim')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Penerima</label>
-                    <input type="text" name="nama_penerima" id="nama_penerima" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="hidden" name="nama_penerima" id="nama_penerima" required>
+                    <div class="relative">
+                        <div onclick="toggleDropdown('penerima', event)" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="penerima_display" class="text-slate-400">Pilih Penerima</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="penerima_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            @foreach($penerimaList as $penerima)
+                            <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                <span onclick="selectItem('penerima', '{{ $penerima }}')" class="flex-1">{{ $penerima }}</span>
+                                <button type="button" onclick="deleteContact('{{ $penerima }}', 'penerima')" class="text-red-600 hover:text-red-800 ml-2">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                            @endforeach
+                            <div class="p-2 bg-slate-50 flex gap-2">
+                                <input type="text" id="new_penerima" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('penerima');}">
+                                <button type="button" onclick="addNewContact('penerima')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
-                    <input type="text" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="hidden" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required>
+                    <div class="relative">
+                        <div onclick="toggleDropdown('kebutuhan', event)" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="kebutuhan_display" class="text-slate-400">Pilih Kebutuhan</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="kebutuhan_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            @foreach($kebutuhanList as $kebutuhan)
+                            <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                <span onclick="selectItem('kebutuhan', '{{ $kebutuhan }}')" class="flex-1">{{ $kebutuhan }}</span>
+                                <button type="button" onclick="deleteContact('{{ $kebutuhan }}', 'kebutuhan')" class="text-red-600 hover:text-red-800 ml-2">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                            @endforeach
+                            <div class="p-2 bg-slate-50 flex gap-2">
+                                <input type="text" id="new_kebutuhan" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('kebutuhan');}">
+                                <button type="button" onclick="addNewContact('kebutuhan')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-span-2">
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
@@ -170,6 +236,9 @@
 
 <script>
 function toggleMonth(id) {
+    document.querySelectorAll('[id^="month-"]').forEach(el => {
+        if (el.id !== id) el.classList.add('hidden');
+    });
     document.getElementById(id).classList.toggle('hidden');
 }
 
@@ -190,7 +259,96 @@ function openModal() {
 
 function closeModal() {
     document.getElementById('formModal').classList.add('hidden');
+    document.getElementById('pengirim_dropdown').classList.add('hidden');
+    document.getElementById('penerima_dropdown').classList.add('hidden');
+    document.getElementById('kebutuhan_dropdown').classList.add('hidden');
 }
+
+function toggleDropdown(type, event) {
+    if (event) event.stopPropagation();
+    document.getElementById('pengirim_dropdown').classList.add('hidden');
+    document.getElementById('penerima_dropdown').classList.add('hidden');
+    document.getElementById('kebutuhan_dropdown').classList.add('hidden');
+    document.getElementById(type + '_dropdown').classList.toggle('hidden');
+}
+
+function selectItem(type, value) {
+    if (type === 'kebutuhan') {
+        document.getElementById('kebutuhan_peruntukan').value = value;
+        document.getElementById('kebutuhan_display').textContent = value;
+        document.getElementById('kebutuhan_display').classList.remove('text-slate-400');
+        document.getElementById('kebutuhan_display').classList.add('text-slate-900');
+        document.getElementById('kebutuhan_dropdown').classList.add('hidden');
+    } else {
+        document.getElementById('nama_' + type).value = value;
+        document.getElementById(type + '_display').textContent = value;
+        document.getElementById(type + '_display').classList.remove('text-slate-400');
+        document.getElementById(type + '_display').classList.add('text-slate-900');
+        document.getElementById(type + '_dropdown').classList.add('hidden');
+    }
+}
+
+function addNewContact(type) {
+    event.stopPropagation();
+    const input = document.getElementById('new_' + type);
+    const nama = input.value.trim();
+    
+    if (nama) {
+        fetch('/api/contacts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ name: nama, type: type, category: 'galon_masuk' })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                const dropdown = document.getElementById(type + '_dropdown');
+                const lastItem = dropdown.querySelector('.bg-slate-50');
+                const newItem = document.createElement('div');
+                newItem.className = 'flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100';
+                newItem.innerHTML = `<span onclick="selectItem('${type}', '${nama}')" class="flex-1">${nama}</span><button type="button" onclick="deleteContact('${nama}', '${type}')" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>`;
+                dropdown.insertBefore(newItem, lastItem);
+                selectItem(type, nama);
+                input.value = '';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gagal menambahkan data.');
+        });
+    }
+}
+
+function deleteContact(nama, type) {
+    if (confirm('Hapus "' + nama + '"?')) {
+        fetch('/api/contacts/' + encodeURIComponent(nama) + '/' + type + '/galon_masuk', {
+            method: 'DELETE',
+            headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}'}
+        })
+        .then(response => response.json())
+        .then(data => {
+            const dropdown = document.getElementById(type + '_dropdown');
+            const items = dropdown.querySelectorAll('.flex.justify-between');
+            items.forEach(item => {
+                if (item.textContent.includes(nama)) item.remove();
+            });
+        });
+    }
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#pengirim_dropdown') && !e.target.closest('#penerima_dropdown') && !e.target.closest('#kebutuhan_dropdown') && !e.target.closest('[onclick*="toggleDropdown"]')) {
+        document.getElementById('pengirim_dropdown').classList.add('hidden');
+        document.getElementById('penerima_dropdown').classList.add('hidden');
+        document.getElementById('kebutuhan_dropdown').classList.add('hidden');
+    }
+});
 
 function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, satuan) {
     document.getElementById('formModal').classList.remove('hidden');

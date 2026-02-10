@@ -65,7 +65,8 @@ class InventoryController extends Controller
         $data = KemasanMasuk::orderBy('tanggal', 'desc')->get();
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'masuk')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'masuk')->pluck('name');
-        return view('inventory.kemasan-masuk', compact('data', 'pengirimList', 'penerimaList'));
+        $customerList = \App\Models\Contact::where('type', 'customer')->where('category', 'masuk')->pluck('name');
+        return view('inventory.kemasan-masuk', compact('data', 'pengirimList', 'penerimaList', 'customerList'));
     }
 
     public function kemasanMasukStore(Request $request)
@@ -270,7 +271,10 @@ class InventoryController extends Controller
     {
         $data = \App\Models\GalonMasuk::orderBy('tanggal', 'desc')->get();
         $totalKeseluruhan = $data->sum('harga_inc_ppn');
-        return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan'));
+        $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'galon_masuk')->pluck('name');
+        $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'galon_masuk')->pluck('name');
+        $kebutuhanList = \App\Models\Contact::where('type', 'kebutuhan')->where('category', 'galon_masuk')->pluck('name');
+        return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'kebutuhanList'));
     }
 
     public function galonMasukStore(Request $request)
@@ -333,7 +337,9 @@ class InventoryController extends Controller
     {
         $data = \App\Models\GalonKeluar::orderBy('tanggal', 'desc')->get();
         $totalKeseluruhan = $data->sum('harga_inc_ppn');
-        return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan'));
+        $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'galon_keluar')->pluck('name');
+        $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'galon_keluar')->pluck('name');
+        return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList'));
     }
 
     public function galonKeluarStore(Request $request)
@@ -438,14 +444,19 @@ class InventoryController extends Controller
 
     public function storeContact(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string',
-            'type' => 'required|in:pengirim,penerima',
-            'category' => 'required|in:masuk,keluar'
-        ]);
+        try {
+            $validated = $request->validate([
+                'name' => 'required|string',
+                'type' => 'required|in:pengirim,penerima,customer,kebutuhan',
+                'category' => 'required|in:masuk,keluar,galon_masuk,galon_keluar',
+                'price_type' => 'nullable|string'
+            ]);
 
-        $contact = \App\Models\Contact::firstOrCreate($validated);
-        return response()->json(['success' => true, 'data' => $contact]);
+            $contact = \App\Models\Contact::firstOrCreate($validated);
+            return response()->json(['success' => true, 'data' => $contact]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function deleteContact($name, $type, $category)

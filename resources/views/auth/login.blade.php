@@ -43,6 +43,11 @@
                             placeholder="••••••••">
                     </div>
                     
+                    <div class="flex items-center">
+                        <input type="checkbox" name="remember" id="remember" class="w-4 h-4 text-blue-600 bg-slate-50 border-slate-300 rounded focus:ring-blue-500">
+                        <label for="remember" class="ml-2 text-sm text-slate-600">Ingat saya selama 1 hari</label>
+                    </div>
+                    
                     <button type="submit" 
                         class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-blue-200 hover:scale-[1.02] active:scale-[0.98] transition-transform">
                         Login ke Sistem

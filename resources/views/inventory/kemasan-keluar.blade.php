@@ -1,4 +1,4 @@
-@extends('layouts.modern')
+@extends('layouts.modern')  
 
 @section('title', 'Kemasan Keluar - Sierra 2025')
 
@@ -38,9 +38,9 @@
 </div>
 @endif
 
-<div class="flex justify-between items-center gap-3 mb-6">
-    <div class="flex gap-3 flex-1">
-        <select id="filter_kategori" onchange="filterTable()" class="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+<div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-6">
+    <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+        <select id="filter_kategori" onchange="filterTable()" class="w-full sm:flex-1 px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none text-sm">
             <option value="">Semua Kategori</option>
             <option value="Koperasi INTI">Koperasi INTI</option>
             <option value="Corporate Secretary">Corporate Secretary</option>
@@ -50,7 +50,7 @@
             <option value="ITERA">ITERA</option>
             <option value="Kegiatan seminar kampus UKRI">Kegiatan seminar kampus UKRI</option>
         </select>
-        <select id="filter_barang" onchange="filterTable()" class="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+        <select id="filter_barang" onchange="filterTable()" class="w-full sm:flex-1 px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none text-sm">
             <option value="">Semua Barang</option>
             <option value="Classic Cup 220ml">Classic Cup 220ml</option>
             <option value="Botol compact 220ml">Botol compact 220ml</option>
@@ -59,11 +59,11 @@
             <option value="Classic botol 1500ml">Classic botol 1500ml</option>
         </select>
     </div>
-    <div class="flex gap-3">
-        <button onclick="openModalProfit()" class="bg-green-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-green-700 shadow-lg shadow-green-100 transition">
+    <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+        <button onclick="openModalProfit()" class="w-full sm:w-auto bg-green-600 text-white px-4 lg:px-6 py-3 rounded-2xl font-bold hover:bg-green-700 shadow-lg shadow-green-100 transition text-sm">
             <i class="fas fa-chart-line mr-2"></i> Input Profit
         </button>
-        <button onclick="openModalNonProfit()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition">
+        <button onclick="openModalNonProfit()" class="w-full sm:w-auto bg-blue-600 text-white px-4 lg:px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition text-sm">
             <i class="fas fa-hand-holding-heart mr-2"></i> Input Non-Profit
         </button>
     </div>
@@ -86,7 +86,7 @@
                 </div>
                 <div class="text-right">
                     <p class="text-sm text-slate-600">Total Bulan</p>
-                    <p class="text-xl font-black text-orange-700">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</p>
+                    <p class="text-xl font-black text-orange-700 month-total" data-month="{{ $loop->index }}">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</p>
                 </div>
             </button>
             
@@ -98,7 +98,7 @@
                                 <th class="p-5">TANGGAL</th>
                                 <th class="p-5">PENGIRIM</th>
                                 <th class="p-5">PENERIMA</th>
-                                <th class="p-5">KEBUTUHAN & PERUNTUKAN</th>
+                                <th class="p-5">CUSTOMER</th>
                                 <th class="p-5">DESKRIPSI BARANG</th>
                                 <th class="p-5 text-center">ISI (Pcs)</th>
                                 <th class="p-5 text-center">SATUAN (DUS)</th>
@@ -223,22 +223,25 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Customer</label>
                     <input type="hidden" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required>
                     <div class="relative">
                         <div onclick="toggleDropdown('kategori')" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
-                            <span id="kategori_display" class="text-slate-400">Pilih Kategori</span>
+                            <span id="kategori_display" class="text-slate-400">Pilih Customer</span>
                             <i class="fas fa-chevron-down text-slate-400"></i>
                         </div>
                         <div id="kategori_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
-                            <div class="p-2 bg-slate-50 sticky top-0">
-                                <input type="text" id="search_kategori" placeholder="🔍 Cari kategori..." oninput="filterKategori()" class="w-full p-2 text-sm border border-slate-200 rounded-lg">
-                            </div>
                             <div id="kategori_list"></div>
-                            <div id="kategori_add_section" class="p-2 bg-slate-50 flex gap-2">
-                                <input type="text" id="new_kategori" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewKategori();}">
-                                <button type="button" onclick="addNewKategori()" class="px-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                                    <i class="fas fa-plus text-xs"></i>
+                            <div id="kategori_add_section" class="p-2 bg-slate-50">
+                                <input type="text" id="new_kategori" placeholder="+ Tambah customer baru..." class="w-full p-2 text-sm border border-slate-200 rounded-lg mb-2">
+                                <select id="price_type_select" class="w-full p-2 text-sm border border-slate-200 rounded-lg mb-2">
+                                    <option value="">Pilih Tipe Harga</option>
+                                    <option value="harga_inti">Harga Inti</option>
+                                    <option value="harga_grosir">Harga Grosir</option>
+                                    <option value="harga_ecer">Harga Ecer</option>
+                                </select>
+                                <button type="button" onclick="addNewKategori()" class="w-full px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs mr-1"></i> Tambah Customer
                                 </button>
                             </div>
                         </div>
@@ -253,9 +256,6 @@
                             <i class="fas fa-chevron-down text-slate-400"></i>
                         </div>
                         <div id="barang_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
-                            <div class="p-2 bg-slate-50 sticky top-0">
-                                <input type="text" id="search_barang" placeholder="🔍 Cari barang..." oninput="filterBarang()" class="w-full p-2 text-sm border border-slate-200 rounded-lg">
-                            </div>
                             <div id="barang_list"></div>
                         </div>
                     </div>
@@ -327,7 +327,23 @@ const profitPrices = {
     }
 };
 
-const customPricesLessThan5 = {
+const hargaInti = {
+    'Classic Cup 220ml': 16396,
+    'Botol compact 220ml': 16216,
+    'Botol premium 350ml': 32432,
+    'Classic botol 600ml': 31532,
+    'Classic botol 1500ml': 31982
+};
+
+const hargaGrosir = {
+    'Classic Cup 220ml': 17117,
+    'Botol compact 220ml': 17117,
+    'Botol premium 350ml': 32432,
+    'Classic botol 600ml': 31532,
+    'Classic botol 1500ml': 31982
+};
+
+const hargaEcer = {
     'Classic Cup 220ml': 21621.62,
     'Botol compact 220ml': 18918.92,
     'Botol premium 350ml': 38738.74,
@@ -335,13 +351,8 @@ const customPricesLessThan5 = {
     'Classic botol 1500ml': 37837.84
 };
 
-const customPricesMoreThan5 = {
-    'Classic Cup 220ml': 17117,
-    'Botol compact 220ml': 17117,
-    'Botol premium 350ml': 32432,
-    'Classic botol 600ml': 31532,
-    'Classic botol 1500ml': 31982
-};
+const customPricesLessThan5 = hargaEcer;
+const customPricesMoreThan5 = hargaGrosir;
 
 const nonProfitPrices = {
     'Classic Cup 220ml': 14807,
@@ -360,6 +371,9 @@ const isiPcs = {
 };
 
 function toggleMonth(id) {
+    document.querySelectorAll('[id^="month-"]').forEach(el => {
+        if (el.id !== id) el.classList.add('hidden');
+    });
     document.getElementById(id).classList.toggle('hidden');
     filterTable();
 }
@@ -384,6 +398,7 @@ function filterTable() {
 
 function updateMonthTotals() {
     const totalRows = document.querySelectorAll('.total-value');
+    const monthTotals = document.querySelectorAll('.month-total');
     
     totalRows.forEach(totalCell => {
         const monthIndex = totalCell.getAttribute('data-month');
@@ -396,11 +411,17 @@ function updateMonthTotals() {
         });
         
         totalCell.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        
+        const headerTotal = document.querySelector('.month-total[data-month="' + monthIndex + '"]');
+        if (headerTotal) {
+            headerTotal.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
     });
 }
 
 let currentMode = '';
 let customCategories = JSON.parse(localStorage.getItem('customProfitCategories') || '[]');
+let categoryPriceTypes = JSON.parse(localStorage.getItem('categoryPriceTypes') || '{}');
 
 function openModalProfit() {
     currentMode = 'profit';
@@ -412,7 +433,7 @@ function openModalProfit() {
     
     loadKategoriList();
     document.getElementById('kategori_add_section').classList.remove('hidden');
-    document.getElementById('kategori_display').textContent = 'Pilih Kategori';
+    document.getElementById('kategori_display').textContent = 'Pilih Customer';
     document.getElementById('kategori_display').classList.add('text-slate-400');
     document.getElementById('barang_display').textContent = 'Pilih Barang';
     document.getElementById('barang_display').classList.add('text-slate-400');
@@ -436,10 +457,10 @@ function openModalNonProfit() {
     const list = document.getElementById('kategori_list');
     list.innerHTML = '';
     ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'].forEach(cat => {
-        list.innerHTML += `<div class="kategori-item p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${cat.toLowerCase()}" onclick="selectKategori('${cat}')">${cat}</div>`;
+        list.innerHTML += `<div class="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" onclick="selectKategori('${cat}')">${cat}</div>`;
     });
     document.getElementById('kategori_add_section').classList.add('hidden');
-    document.getElementById('kategori_display').textContent = 'Pilih Kategori';
+    document.getElementById('kategori_display').textContent = 'Pilih Customer';
     document.getElementById('kategori_display').classList.add('text-slate-400');
     document.getElementById('barang_display').textContent = 'Pilih Barang';
     document.getElementById('barang_display').classList.add('text-slate-400');
@@ -508,27 +529,18 @@ function loadKategoriList() {
     list.innerHTML = '';
     
     defaultProfitCategories.forEach(cat => {
-        list.innerHTML += `<div class="kategori-item flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${cat.toLowerCase()}">
+        list.innerHTML += `<div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
             <span onclick="selectKategori('${cat}')" class="flex-1">${cat}</span>
         </div>`;
     });
     
     customCategories.forEach(cat => {
-        list.innerHTML += `<div class="kategori-item flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${cat.toLowerCase()}">
+        list.innerHTML += `<div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
             <span onclick="selectKategori('${cat}')" class="flex-1">${cat}</span>
             <button type="button" onclick="deleteKategori('${cat}')" class="text-red-600 hover:text-red-800 ml-2">
                 <i class="fas fa-trash text-xs"></i>
             </button>
         </div>`;
-    });
-}
-
-function filterKategori() {
-    const search = document.getElementById('search_kategori').value.toLowerCase();
-    const items = document.querySelectorAll('.kategori-item');
-    items.forEach(item => {
-        const name = item.getAttribute('data-name');
-        item.style.display = name.includes(search) ? '' : 'none';
     });
 }
 
@@ -538,21 +550,38 @@ function selectKategori(kategori) {
     document.getElementById('kategori_display').classList.remove('text-slate-400');
     document.getElementById('kategori_display').classList.add('text-slate-900');
     document.getElementById('kategori_dropdown').classList.add('hidden');
-    document.getElementById('search_kategori').value = '';
     updateProductOptions();
 }
 
 function addNewKategori() {
     const input = document.getElementById('new_kategori');
+    const priceTypeSelect = document.getElementById('price_type_select');
     const nama = input.value.trim();
+    const priceType = priceTypeSelect.value;
     
-    if (nama && !customCategories.includes(nama) && !defaultProfitCategories.includes(nama)) {
-        customCategories.push(nama);
-        localStorage.setItem('customProfitCategories', JSON.stringify(customCategories));
-        loadKategoriList();
-        selectKategori(nama);
-        input.value = '';
+    if (!nama) {
+        alert('Nama customer harus diisi!');
+        return;
     }
+    
+    if (!priceType) {
+        alert('Pilih tipe harga terlebih dahulu!');
+        return;
+    }
+    
+    if (customCategories.includes(nama) || defaultProfitCategories.includes(nama)) {
+        alert('Customer sudah ada!');
+        return;
+    }
+    
+    customCategories.push(nama);
+    categoryPriceTypes[nama] = priceType;
+    localStorage.setItem('customProfitCategories', JSON.stringify(customCategories));
+    localStorage.setItem('categoryPriceTypes', JSON.stringify(categoryPriceTypes));
+    loadKategoriList();
+    selectKategori(nama);
+    input.value = '';
+    priceTypeSelect.value = '';
 }
 
 function deleteKategori(kategori) {
@@ -563,7 +592,7 @@ function deleteKategori(kategori) {
         
         if (document.getElementById('kebutuhan_peruntukan').value === kategori) {
             document.getElementById('kebutuhan_peruntukan').value = '';
-            document.getElementById('kategori_display').textContent = 'Pilih Kategori';
+            document.getElementById('kategori_display').textContent = 'Pilih Customer';
             document.getElementById('kategori_display').classList.add('text-slate-400');
             document.getElementById('kategori_display').classList.remove('text-slate-900');
         }
@@ -587,7 +616,7 @@ function updateProductOptions() {
     }
     
     items.forEach(item => {
-        barangList.innerHTML += `<div class="barang-item p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" data-name="${item.toLowerCase()}" onclick="selectBarang('${item}')">${item}</div>`;
+        barangList.innerHTML += `<div class="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" onclick="selectBarang('${item}')">${item}</div>`;
     });
     
     document.getElementById('isi_pcs').value = '';
@@ -600,18 +629,8 @@ function selectBarang(barang) {
     document.getElementById('barang_display').classList.remove('text-slate-400');
     document.getElementById('barang_display').classList.add('text-slate-900');
     document.getElementById('barang_dropdown').classList.add('hidden');
-    document.getElementById('search_barang').value = '';
     autoSetSatuan();
     calculatePrice();
-}
-
-function filterBarang() {
-    const search = document.getElementById('search_barang').value.toLowerCase();
-    const items = document.querySelectorAll('.barang-item');
-    items.forEach(item => {
-        const name = item.getAttribute('data-name');
-        item.style.display = name.includes(search) ? '' : 'none';
-    });
 }
 
 function autoSetSatuan() {
@@ -641,10 +660,15 @@ function calculatePrice() {
         } else if (profitPrices[kategori] && profitPrices[kategori][barang]) {
             basePrice = profitPrices[kategori][barang];
         } else if (customCategories.includes(kategori)) {
-            if (satuan < 5) {
-                basePrice = customPricesLessThan5[barang] || 0;
+            const priceType = categoryPriceTypes[kategori];
+            if (priceType === 'harga_inti') {
+                basePrice = hargaInti[barang] || 0;
+            } else if (priceType === 'harga_grosir') {
+                basePrice = hargaGrosir[barang] || 0;
+            } else if (priceType === 'harga_ecer') {
+                basePrice = hargaEcer[barang] || 0;
             } else {
-                basePrice = customPricesMoreThan5[barang] || 0;
+                basePrice = satuan < 5 ? (customPricesLessThan5[barang] || 0) : (customPricesMoreThan5[barang] || 0);
             }
         }
         
@@ -663,8 +687,11 @@ function calculatePrice() {
 }
 
 function toggleDropdown(type) {
-    const dropdown = document.getElementById(type + '_dropdown');
-    dropdown.classList.toggle('hidden');
+    document.getElementById('pengirim_dropdown').classList.add('hidden');
+    document.getElementById('penerima_dropdown').classList.add('hidden');
+    document.getElementById('kategori_dropdown').classList.add('hidden');
+    document.getElementById('barang_dropdown').classList.add('hidden');
+    document.getElementById(type + '_dropdown').classList.toggle('hidden');
 }
 
 function selectItem(type, value) {
@@ -732,14 +759,11 @@ function deleteContact(nama, type) {
 }
 
 document.addEventListener('click', function(e) {
-    const modal = document.getElementById('formModal');
-    if (!modal.classList.contains('hidden')) {
-        if (!e.target.closest('.relative') && !e.target.closest('button[type="button"]')) {
-            document.getElementById('pengirim_dropdown').classList.add('hidden');
-            document.getElementById('penerima_dropdown').classList.add('hidden');
-            document.getElementById('kategori_dropdown').classList.add('hidden');
-            document.getElementById('barang_dropdown').classList.add('hidden');
-        }
+    if (!e.target.closest('#pengirim_dropdown') && !e.target.closest('#penerima_dropdown') && !e.target.closest('#kategori_dropdown') && !e.target.closest('#barang_dropdown') && !e.target.closest('[onclick*="toggleDropdown"]')) {
+        document.getElementById('pengirim_dropdown').classList.add('hidden');
+        document.getElementById('penerima_dropdown').classList.add('hidden');
+        document.getElementById('kategori_dropdown').classList.add('hidden');
+        document.getElementById('barang_dropdown').classList.add('hidden');
     }
 });
 </script>

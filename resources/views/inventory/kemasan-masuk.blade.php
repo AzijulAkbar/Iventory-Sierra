@@ -57,7 +57,7 @@
                                 <th class="p-5">TANGGAL</th>
                                 <th class="p-5">NAMA PENGIRIM</th>
                                 <th class="p-5">NAMA PENERIMA</th>
-                                <th class="p-5">KEBUTUHAN & PERUNTUKAN</th>
+                                <th class="p-5">CUSTOMER</th>
                                 <th class="p-5">DESKRIPSI BARANG</th>
                                 <th class="p-5 text-center">ISI (Pcs)</th>
                                 <th class="p-5 text-center">SATUAN (DUS)</th>
@@ -127,7 +127,7 @@
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Pengirim</label>
                     <input type="hidden" name="nama_pengirim" id="nama_pengirim" required>
                     <div class="relative">
-                        <div onclick="toggleDropdown('pengirim')" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                        <div onclick="toggleDropdown('pengirim', event)" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
                             <span id="pengirim_display" class="text-slate-400">Pilih Pengirim</span>
                             <i class="fas fa-chevron-down text-slate-400"></i>
                         </div>
@@ -153,7 +153,7 @@
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Nama Penerima</label>
                     <input type="hidden" name="nama_penerima" id="nama_penerima" required>
                     <div class="relative">
-                        <div onclick="toggleDropdown('penerima')" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                        <div onclick="toggleDropdown('penerima', event)" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
                             <span id="penerima_display" class="text-slate-400">Pilih Penerima</span>
                             <i class="fas fa-chevron-down text-slate-400"></i>
                         </div>
@@ -176,12 +176,34 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
-                    <input type="text" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Customer</label>
+                    <input type="hidden" name="kebutuhan_peruntukan" id="kebutuhan_peruntukan" required>
+                    <div class="relative">
+                        <div onclick="toggleDropdown('customer', event)" class="w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center">
+                            <span id="customer_display" class="text-slate-400">Pilih Customer</span>
+                            <i class="fas fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="customer_dropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                            @foreach($customerList as $customer)
+                            <div class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                <span onclick="selectItem('customer', '{{ $customer }}')" class="flex-1">{{ $customer }}</span>
+                                <button type="button" onclick="deleteContact('{{ $customer }}', 'customer')" class="text-red-600 hover:text-red-800 ml-2">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                            @endforeach
+                            <div class="p-2 bg-slate-50 flex gap-2">
+                                <input type="text" id="new_customer" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('customer');}">
+                                <button type="button" onclick="addNewContact('customer')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-span-2">
                     <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
-                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="autoSetSatuan(); calculatePrice();" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <select name="deskripsi_barang" id="deskripsi_barang" required onchange="autoSetSatuan(); calculatePrice();" onclick="event.stopPropagation();" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                         <option value="">Pilih Barang</option>
                         <option value="Classic Cup 220ml">Classic Cup 220ml</option>
                         <option value="Botol compact 220ml">Botol compact 220ml</option>
@@ -249,6 +271,9 @@ const isiPcs = {
 };
 
 function toggleMonth(id) {
+    document.querySelectorAll('[id^="month-"]').forEach(el => {
+        if (el.id !== id) el.classList.add('hidden');
+    });
     document.getElementById(id).classList.toggle('hidden');
 }
 
@@ -275,6 +300,21 @@ function closeModal() {
     document.getElementById('formModal').classList.add('hidden');
     document.getElementById('pengirim_dropdown').classList.add('hidden');
     document.getElementById('penerima_dropdown').classList.add('hidden');
+    document.getElementById('customer_dropdown').classList.add('hidden');
+    document.getElementById('dataForm').reset();
+    document.getElementById('pengirim_display').textContent = 'Pilih Pengirim';
+    document.getElementById('pengirim_display').classList.add('text-slate-400');
+    document.getElementById('pengirim_display').classList.remove('text-slate-900');
+    document.getElementById('penerima_display').textContent = 'Pilih Penerima';
+    document.getElementById('penerima_display').classList.add('text-slate-400');
+    document.getElementById('penerima_display').classList.remove('text-slate-900');
+    document.getElementById('customer_display').textContent = 'Pilih Customer';
+    document.getElementById('customer_display').classList.add('text-slate-400');
+    document.getElementById('customer_display').classList.remove('text-slate-900');
+    document.getElementById('isi_pcs_display').textContent = '-';
+    document.getElementById('preview_exc').textContent = 'Rp 0';
+    document.getElementById('preview_ppn').textContent = 'Rp 0';
+    document.getElementById('preview_inc').textContent = 'Rp 0';
 }
 
 function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satuan) {
@@ -322,20 +362,32 @@ function calculatePrice() {
     }
 }
 
-function toggleDropdown(type) {
-    const dropdown = document.getElementById(type + '_dropdown');
-    dropdown.classList.toggle('hidden');
+function toggleDropdown(type, event) {
+    if (event) event.stopPropagation();
+    document.getElementById('pengirim_dropdown').classList.add('hidden');
+    document.getElementById('penerima_dropdown').classList.add('hidden');
+    document.getElementById('customer_dropdown').classList.add('hidden');
+    document.getElementById(type + '_dropdown').classList.toggle('hidden');
 }
 
 function selectItem(type, value) {
-    document.getElementById('nama_' + type).value = value;
-    document.getElementById(type + '_display').textContent = value;
-    document.getElementById(type + '_display').classList.remove('text-slate-400');
-    document.getElementById(type + '_display').classList.add('text-slate-900');
-    document.getElementById(type + '_dropdown').classList.add('hidden');
+    if (type === 'customer') {
+        document.getElementById('kebutuhan_peruntukan').value = value;
+        document.getElementById('customer_display').textContent = value;
+        document.getElementById('customer_display').classList.remove('text-slate-400');
+        document.getElementById('customer_display').classList.add('text-slate-900');
+        document.getElementById('customer_dropdown').classList.add('hidden');
+    } else {
+        document.getElementById('nama_' + type).value = value;
+        document.getElementById(type + '_display').textContent = value;
+        document.getElementById(type + '_display').classList.remove('text-slate-400');
+        document.getElementById(type + '_display').classList.add('text-slate-900');
+        document.getElementById(type + '_dropdown').classList.add('hidden');
+    }
 }
 
 function addNewContact(type) {
+    event.stopPropagation();
     const input = document.getElementById('new_' + type);
     const nama = input.value.trim();
     
@@ -348,17 +400,28 @@ function addNewContact(type) {
             },
             body: JSON.stringify({ name: nama, type: type, category: 'masuk' })
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
         .then(data => {
-            const dropdown = document.getElementById(type + '_dropdown');
-            const lastItem = dropdown.querySelector('.bg-slate-50');
-            const newItem = document.createElement('div');
-            newItem.className = 'flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100';
-            newItem.innerHTML = `<span onclick="selectItem('${type}', '${nama}')" class="flex-1">${nama}</span><button type="button" onclick="deleteContact('${nama}', '${type}')" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>`;
-            dropdown.insertBefore(newItem, lastItem);
-            
-            selectItem(type, nama);
-            input.value = '';
+            if (data.success) {
+                const dropdown = document.getElementById(type + '_dropdown');
+                const lastItem = dropdown.querySelector('.bg-slate-50');
+                const newItem = document.createElement('div');
+                newItem.className = 'flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100';
+                newItem.innerHTML = `<span onclick="selectItem('${type}', '${nama}')" class="flex-1">${nama}</span><button type="button" onclick="deleteContact('${nama}', '${type}')" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>`;
+                dropdown.insertBefore(newItem, lastItem);
+                
+                selectItem(type, nama);
+                input.value = '';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gagal menambahkan data. Silakan coba lagi.');
         });
     }
 }
@@ -381,23 +444,30 @@ function deleteContact(nama, type) {
                 }
             });
             
-            if (document.getElementById('nama_' + type).value === nama) {
-                document.getElementById('nama_' + type).value = '';
-                document.getElementById(type + '_display').textContent = 'Pilih ' + (type === 'pengirim' ? 'Pengirim' : 'Penerima');
-                document.getElementById(type + '_display').classList.add('text-slate-400');
-                document.getElementById(type + '_display').classList.remove('text-slate-900');
+            if (type === 'customer') {
+                if (document.getElementById('kebutuhan_peruntukan').value === nama) {
+                    document.getElementById('kebutuhan_peruntukan').value = '';
+                    document.getElementById('customer_display').textContent = 'Pilih Customer';
+                    document.getElementById('customer_display').classList.add('text-slate-400');
+                    document.getElementById('customer_display').classList.remove('text-slate-900');
+                }
+            } else {
+                if (document.getElementById('nama_' + type).value === nama) {
+                    document.getElementById('nama_' + type).value = '';
+                    document.getElementById(type + '_display').textContent = 'Pilih ' + (type === 'pengirim' ? 'Pengirim' : 'Penerima');
+                    document.getElementById(type + '_display').classList.add('text-slate-400');
+                    document.getElementById(type + '_display').classList.remove('text-slate-900');
+                }
             }
         });
     }
 }
 
 document.addEventListener('click', function(e) {
-    const modal = document.getElementById('formModal');
-    if (!modal.classList.contains('hidden')) {
-        if (!e.target.closest('.relative') && !e.target.closest('button[type="button"]')) {
-            document.getElementById('pengirim_dropdown').classList.add('hidden');
-            document.getElementById('penerima_dropdown').classList.add('hidden');
-        }
+    if (!e.target.closest('#pengirim_dropdown') && !e.target.closest('#penerima_dropdown') && !e.target.closest('#customer_dropdown') && !e.target.closest('[onclick*="toggleDropdown"]')) {
+        document.getElementById('pengirim_dropdown').classList.add('hidden');
+        document.getElementById('penerima_dropdown').classList.add('hidden');
+        document.getElementById('customer_dropdown').classList.add('hidden');
     }
 });
 </script>

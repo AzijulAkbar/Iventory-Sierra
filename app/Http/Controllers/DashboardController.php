@@ -26,6 +26,46 @@ class DashboardController extends Controller
         $galonKeluarTotal = GalonKeluar::sum('harga_inc_ppn');
         $galonBalance = $galonKeluarTotal - $galonMasukTotal;
         
+        // Galon Stats by Price (Latest Month with Data)
+        $latestGalonDate = GalonKeluar::orderBy('tanggal', 'desc')->first();
+        
+        if ($latestGalonDate) {
+            $galon20k = GalonKeluar::where(function($query) {
+                    $query->where('kebutuhan_peruntukan', 'Lantai 4 IPMS')
+                        ->orWhere('kebutuhan_peruntukan', 'Lantai 4 DAPEN')
+                        ->orWhere('kebutuhan_peruntukan', 'Lantai 3 MGIU')
+                        ->orWhere('kebutuhan_peruntukan', 'Lantai 2 INTENS')
+                        ->orWhere('kebutuhan_peruntukan', 'Lantai 2 IBP')
+                        ->orWhere('kebutuhan_peruntukan', 'WBI')
+                        ->orWhere('kebutuhan_peruntukan', 'Palasari IPMS produksi');
+                })
+                ->selectRaw('SUM(harga_inc_ppn) as total, SUM(satuan_galon) as qty')
+                ->first();
+            
+            $galon19k = GalonKeluar::where(function($query) {
+                    $query->where('kebutuhan_peruntukan', 'Palasari INTI Produksi')
+                        ->orWhere('kebutuhan_peruntukan', 'Palasari ME Produksi')
+                        ->orWhere('kebutuhan_peruntukan', 'Lantai 10')
+                        ->orWhere('kebutuhan_peruntukan', 'Lantai 9')
+                        ->orWhere('kebutuhan_peruntukan', 'Lantai 1 Lobby')
+                        ->orWhere('kebutuhan_peruntukan', 'ME')
+                        ->orWhere('kebutuhan_peruntukan', 'GEDUNG GKL')
+                        ->orWhere('kebutuhan_peruntukan', 'SEJATI')
+                        ->orWhere('kebutuhan_peruntukan', 'DOKUMEN')
+                        ->orWhere('kebutuhan_peruntukan', 'GUDANG');
+                })
+                ->selectRaw('SUM(harga_inc_ppn) as total, SUM(satuan_galon) as qty')
+                ->first();
+            
+            $galon9k = GalonKeluar::where('kebutuhan_peruntukan', 'Lantai 3 MBIP')
+                ->selectRaw('SUM(harga_inc_ppn) as total, SUM(satuan_galon) as qty')
+                ->first();
+        } else {
+            $galon20k = (object)['total' => 0, 'qty' => 0];
+            $galon19k = (object)['total' => 0, 'qty' => 0];
+            $galon9k = (object)['total' => 0, 'qty' => 0];
+        }
+        
         // Asset Galon
         $totalAssetGalon = AssetGalon::sum('quantity');
         $assetLocations = AssetGalon::count();
@@ -87,12 +127,58 @@ class DashboardController extends Controller
             ];
         }
         
+        // All Data for Filter
+        $allData = collect();
+        
+        KemasanMasuk::all()->each(function($item) use (&$allData) {
+            $allData->push([
+                'tanggal' => $item->tanggal->format('Y-m-d'),
+                'category' => 'kemasan',
+                'type' => 'masuk',
+                'harga_inc_ppn' => $item->harga_inc_ppn,
+                'is_profit' => false
+            ]);
+        });
+        
+        KemasanKeluar::all()->each(function($item) use (&$allData) {
+            $allData->push([
+                'tanggal' => $item->tanggal->format('Y-m-d'),
+                'category' => 'kemasan',
+                'type' => 'keluar',
+                'harga_inc_ppn' => $item->harga_inc_ppn,
+                'is_profit' => $item->is_profit
+            ]);
+        });
+        
+        GalonMasuk::all()->each(function($item) use (&$allData) {
+            $allData->push([
+                'tanggal' => $item->tanggal->format('Y-m-d'),
+                'category' => 'galon',
+                'type' => 'masuk',
+                'harga_inc_ppn' => $item->harga_inc_ppn,
+                'is_profit' => false
+            ]);
+        });
+        
+        GalonKeluar::all()->each(function($item) use (&$allData) {
+            $allData->push([
+                'tanggal' => $item->tanggal->format('Y-m-d'),
+                'category' => 'galon',
+                'type' => 'keluar',
+                'harga_inc_ppn' => $item->harga_inc_ppn,
+                'is_profit' => false,
+                'kebutuhan_peruntukan' => $item->kebutuhan_peruntukan,
+                'satuan_galon' => $item->satuan_galon
+            ]);
+        });
+        
         return view('dashboard', compact(
             'kemasanMasukTotal', 'kemasanKeluarTotal', 'kemasanProfit', 'kemasanNonProfit', 'kemasanBalance',
             'galonMasukTotal', 'galonKeluarTotal', 'galonBalance',
+            'galon20k', 'galon19k', 'galon9k',
             'totalAssetGalon', 'assetLocations',
             'totalMasuk', 'totalKeluar', 'overallBalance',
-            'recentTransactions', 'monthlyStats'
+            'recentTransactions', 'monthlyStats', 'allData'
         ));
     }
 }

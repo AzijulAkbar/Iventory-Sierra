@@ -20,6 +20,10 @@
         @media (max-width: 1024px) {
             #sidebar.closed { transform: translateX(-100%); }
         }
+        .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+        @media (max-width: 768px) {
+            .overflow-x-auto table { min-width: 1000px; }
+        }
     </style>
 </head>
 <body class="text-slate-800 overflow-x-hidden">
