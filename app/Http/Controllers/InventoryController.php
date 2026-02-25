@@ -100,11 +100,27 @@ class InventoryController extends Controller
 
     public function kemasanMasuk(Request $request)
     {
-        $data = KemasanMasuk::orderBy('tanggal', 'desc')->get();
+        $query = KemasanMasuk::query();
+        
+        $year = $request->get('year', date('Y'));
+        if ($year !== 'all') {
+            $query->whereYear('tanggal', $year);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $data = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
+        $years = KemasanMasuk::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'masuk')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'masuk')->pluck('name');
         $customerList = \App\Models\Contact::where('type', 'customer')->where('category', 'masuk')->pluck('name');
-        return view('inventory.kemasan-masuk', compact('data', 'pengirimList', 'penerimaList', 'customerList'));
+        
+        $dropdownOptions = [
+            'nama_pengirim' => $pengirimList,
+            'nama_penerima' => $penerimaList,
+            'kebutuhan_peruntukan' => $customerList
+        ];
+        
+        return view('inventory.kemasan-masuk', compact('data', 'pengirimList', 'penerimaList', 'customerList', 'years', 'year', 'dropdownOptions'));
     }
 
     public function storeKemasanMasuk(KemasanMasukRequest $request)
@@ -249,7 +265,10 @@ class InventoryController extends Controller
         $totalProfit = $data->where('is_profit', true)->sum('harga_inc_ppn');
         $totalNonProfit = $data->where('is_profit', false)->sum('harga_inc_ppn');
         
-        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year'));
+        $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'keluar')->pluck('name');
+        $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'keluar')->pluck('name');
+        
+        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year', 'pengirimList', 'penerimaList'));
     }
 
     public function kemasanKeluarStore(Request $request)
@@ -413,7 +432,7 @@ class InventoryController extends Controller
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'galon_masuk')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'galon_masuk')->pluck('name');
         $kebutuhanList = \App\Models\Contact::where('type', 'kebutuhan')->where('category', 'galon_masuk')->pluck('name');
-        return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'kebutuhanList'));
+        return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'kebutuhanList', 'years', 'year'));
     }
 
     public function galonMasukStore(Request $request)
@@ -517,7 +536,7 @@ class InventoryController extends Controller
         $totalKeseluruhan = $data->sum('harga_inc_ppn');
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'galon_keluar')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'galon_keluar')->pluck('name');
-        return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList'));
+        return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'years', 'year'));
     }
 
     public function galonKeluarStore(Request $request)
