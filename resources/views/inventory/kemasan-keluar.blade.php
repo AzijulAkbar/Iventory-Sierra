@@ -376,6 +376,64 @@
     </div>
 </div>
 
+<!-- Modal HPP Calculator -->
+<div id="hppModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-3xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <h3 class="text-2xl font-black mb-6 text-purple-700">Kalkulator HPP</h3>
+        <div class="space-y-4">
+            <div>
+                <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Pilih Barang</label>
+                <select id="hpp_barang" onchange="calculateHpp()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+                    <option value="">Pilih Barang</option>
+                    <option value="Classic Cup 220ml">Classic Cup 220ml</option>
+                    <option value="Botol compact 220ml">Botol compact 220ml</option>
+                    <option value="Botol premium 350ml">Botol premium 350ml</option>
+                    <option value="Classic botol 600ml">Classic botol 600ml</option>
+                    <option value="Classic botol 1500ml">Classic botol 1500ml</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Jumlah Dus</label>
+                <input type="number" id="hpp_dus" min="1" onchange="calculateHpp()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Harga Jual per Dus (Exc PPN)</label>
+                <input type="number" id="hpp_harga" min="0" onchange="calculateHpp()" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+            </div>
+            <div class="p-4 bg-purple-50 rounded-xl">
+                <p class="text-sm font-bold text-slate-700 mb-3">Hasil Perhitungan HPP</p>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">HPP per Dus:</span>
+                        <p id="hpp_result_per_dus" class="font-bold text-purple-700">Rp 0</p>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Total HPP:</span>
+                        <p id="hpp_result_total" class="font-bold text-purple-700">Rp 0</p>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Total Harga Jual:</span>
+                        <p id="hpp_result_jual" class="font-bold text-purple-700">Rp 0</p>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-purple-200">
+                        <span class="text-slate-600 font-bold">Profit:</span>
+                        <p id="hpp_result_profit" class="font-bold text-green-700">Rp 0</p>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 font-bold">Margin (%):</span>
+                        <p id="hpp_result_margin" class="font-bold text-green-700">0%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-4 mt-6">
+            <button onclick="closeHppModal()" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-300 transition">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
 const defaultProfitCategories = ['Koperasi INTI', 'Corporate Secretary', 'Grosir'];
 const profitPrices = {
@@ -832,5 +890,86 @@ function deleteContact(nama, type) {
         });
     }
 }
+
+const hppData = {
+    'Classic Cup 220ml': 14807,
+    'Botol compact 220ml': 13784,
+    'Botol premium 350ml': 29099,
+    'Classic botol 600ml': 28073,
+    'Classic botol 1500ml': 28500
+};
+
+function toggleHppMenu() {
+    const menu = document.getElementById('hpp_menu');
+    const chevron = document.getElementById('hpp_chevron');
+    menu.classList.toggle('hidden');
+    chevron.classList.toggle('fa-chevron-down');
+    chevron.classList.toggle('fa-chevron-up');
+}
+
+function closeHppMenu() {
+    document.getElementById('hpp_menu').classList.add('hidden');
+    document.getElementById('hpp_chevron').classList.remove('fa-chevron-up');
+    document.getElementById('hpp_chevron').classList.add('fa-chevron-down');
+}
+
+function openHppCalculator() {
+    document.getElementById('hppModal').classList.remove('hidden');
+    document.getElementById('hpp_menu').classList.add('hidden');
+    document.getElementById('hpp_chevron').classList.remove('fa-chevron-up');
+    document.getElementById('hpp_chevron').classList.add('fa-chevron-down');
+}
+
+function closeHppModal() {
+    document.getElementById('hppModal').classList.add('hidden');
+    document.getElementById('hpp_barang').value = '';
+    document.getElementById('hpp_dus').value = '';
+    document.getElementById('hpp_harga').value = '';
+    document.getElementById('hpp_result_per_dus').textContent = 'Rp 0';
+    document.getElementById('hpp_result_total').textContent = 'Rp 0';
+    document.getElementById('hpp_result_jual').textContent = 'Rp 0';
+    document.getElementById('hpp_result_profit').textContent = 'Rp 0';
+    document.getElementById('hpp_result_margin').textContent = '0%';
+}
+
+function calculateHpp() {
+    const barang = document.getElementById('hpp_barang').value;
+    const dus = parseInt(document.getElementById('hpp_dus').value) || 0;
+    const hargaJual = parseInt(document.getElementById('hpp_harga').value) || 0;
+    
+    if (barang && dus > 0 && hargaJual > 0) {
+        const hppPerDus = hppData[barang] || 0;
+        const totalHpp = hppPerDus * dus;
+        const totalJual = hargaJual * dus;
+        const profit = totalJual - totalHpp;
+        const margin = totalJual > 0 ? ((profit / totalJual) * 100).toFixed(2) : 0;
+        
+        document.getElementById('hpp_result_per_dus').textContent = 'Rp ' + hppPerDus.toLocaleString('id-ID');
+        document.getElementById('hpp_result_total').textContent = 'Rp ' + totalHpp.toLocaleString('id-ID');
+        document.getElementById('hpp_result_jual').textContent = 'Rp ' + totalJual.toLocaleString('id-ID');
+        document.getElementById('hpp_result_profit').textContent = 'Rp ' + profit.toLocaleString('id-ID');
+        document.getElementById('hpp_result_margin').textContent = margin + '%';
+    } else {
+        document.getElementById('hpp_result_per_dus').textContent = 'Rp 0';
+        document.getElementById('hpp_result_total').textContent = 'Rp 0';
+        document.getElementById('hpp_result_jual').textContent = 'Rp 0';
+        document.getElementById('hpp_result_profit').textContent = 'Rp 0';
+        document.getElementById('hpp_result_margin').textContent = '0%';
+    }
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#pengirim_dropdown') && !e.target.closest('#penerima_dropdown') && !e.target.closest('#kategori_dropdown') && !e.target.closest('#barang_dropdown') && !e.target.closest('[onclick*="toggleDropdown"]')) {
+        document.getElementById('pengirim_dropdown').classList.add('hidden');
+        document.getElementById('penerima_dropdown').classList.add('hidden');
+        document.getElementById('kategori_dropdown').classList.add('hidden');
+        document.getElementById('barang_dropdown').classList.add('hidden');
+    }
+    if (!e.target.closest('[onclick*="toggleHppMenu"]') && !e.target.closest('#hpp_menu')) {
+        document.getElementById('hpp_menu').classList.add('hidden');
+        document.getElementById('hpp_chevron').classList.remove('fa-chevron-up');
+        document.getElementById('hpp_chevron').classList.add('fa-chevron-down');
+    }
+});
 </script>
 @endsection

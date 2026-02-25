@@ -14,6 +14,9 @@
         .nav-link { cursor: pointer; transition: all 0.2s ease; border-left: 4px solid transparent; }
         .nav-link:hover { background-color: #1e293b; color: #3b82f6; }
         .nav-link.active { background-color: #1e293b; color: #3b82f6; border-left: 4px solid #3b82f6; }
+        .submenu { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .submenu.open { max-height: 200px; }
+        .submenu-link { padding-left: 3.5rem; font-size: 0.875rem; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .fade-in { animation: fadeIn 0.3s ease-in-out; }
         #sidebar { transition: transform 0.3s ease-in-out; }
@@ -48,9 +51,24 @@
                 <a href="{{ route('kemasan-masuk') }}" class="nav-link {{ request()->routeIs('kemasan-masuk') ? 'active' : '' }} flex items-center px-8 py-4 group">
                     <i class="fas fa-arrow-down w-6 group-hover:text-green-400"></i> Kemasan Masuk
                 </a>
-                <a href="{{ route('kemasan-keluar') }}" class="nav-link {{ request()->routeIs('kemasan-keluar') ? 'active' : '' }} flex items-center px-8 py-4 group">
-                    <i class="fas fa-arrow-up w-6 group-hover:text-orange-400"></i> Kemasan Keluar
-                </a>
+                <div>
+                    <a href="{{ route('kemasan-keluar') }}" class="nav-link {{ request()->routeIs('kemasan-keluar') && !request()->routeIs('hpp-calculator') ? 'active' : '' }} flex items-center justify-between px-8 py-4 group">
+                        <div class="flex items-center">
+                            <i class="fas fa-arrow-up w-6 group-hover:text-orange-400"></i> Kemasan Keluar
+                        </div>
+                        <button onclick="event.preventDefault(); event.stopPropagation(); toggleSubmenu('kemasan-keluar-submenu')" class="p-1">
+                            <i id="kemasan-keluar-chevron" class="fas fa-chevron-down text-xs transition-transform"></i>
+                        </button>
+                    </a>
+                    <div id="kemasan-keluar-submenu" class="submenu {{ request()->routeIs('kemasan-keluar') || request()->routeIs('hpp-calculator') ? 'open' : '' }}">
+                        <a href="{{ route('kemasan-keluar') }}" class="nav-link submenu-link {{ request()->routeIs('kemasan-keluar') && !request()->routeIs('hpp-calculator') ? 'active' : '' }} flex items-center py-3 group">
+                            <i class="fas fa-box w-6 group-hover:text-orange-400"></i> Data Keluar
+                        </a>
+                        <a href="{{ route('hpp-calculator') }}" class="nav-link submenu-link {{ request()->routeIs('hpp-calculator') ? 'active' : '' }} flex items-center py-3 group">
+                            <i class="fas fa-calculator w-6 group-hover:text-purple-400"></i> Kalkulator HPP
+                        </a>
+                    </div>
+                </div>
 
                 <p class="px-8 text-[10px] font-bold text-slate-500 uppercase mt-6 mb-2 tracking-widest">Air Galon 19Lt</p>
                 <a href="{{ route('galon-masuk') }}" class="nav-link {{ request()->routeIs('galon-masuk') ? 'active' : '' }} flex items-center px-8 py-4 group">
@@ -107,6 +125,14 @@
             const overlay = document.getElementById('overlay');
             sidebar.classList.toggle('closed');
             overlay.classList.toggle('hidden');
+        }
+
+        function toggleSubmenu(id) {
+            const submenu = document.getElementById(id);
+            const chevron = document.getElementById(id.replace('-submenu', '-chevron'));
+            submenu.classList.toggle('open');
+            chevron.classList.toggle('fa-chevron-down');
+            chevron.classList.toggle('fa-chevron-up');
         }
 
         function confirmLogout() {
