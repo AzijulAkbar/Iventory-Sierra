@@ -464,4 +464,9 @@ class InventoryController extends Controller
         \App\Models\Contact::where('name', $name)->where('type', $type)->where('category', $category)->delete();
         return response()->json(['success' => true]);
     }
+
+    public function hppCalculator()
+    {
+        return view('inventory.hpp-calculator');
+    }
 }

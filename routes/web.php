@@ -36,6 +36,8 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/kemasan-keluar/{id}', [InventoryController::class, 'kemasanKeluarUpdate'])->name('kemasan-keluar.update');
     Route::delete('/kemasan-keluar/{id}', [InventoryController::class, 'kemasanKeluarDelete'])->name('kemasan-keluar.destroy');
 
+    Route::get('/hpp-calculator', [InventoryController::class, 'hppCalculator'])->name('hpp-calculator');
+
     Route::get('/galon-masuk', [InventoryController::class, 'galonMasuk'])->name('galon-masuk');
     Route::post('/galon-masuk', [InventoryController::class, 'galonMasukStore'])->name('galon-masuk.store');
     Route::put('/galon-masuk/{id}', [InventoryController::class, 'galonMasukUpdate'])->name('galon-masuk.update');
