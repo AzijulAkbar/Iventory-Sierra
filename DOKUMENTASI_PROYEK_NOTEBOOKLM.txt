@@ -1,0 +1,764 @@
+================================================================================
+DOKUMENTASI LENGKAP PROYEK INVENTORY SIERRA
+SISTEM MANAJEMEN INVENTORI AIR MINUM KEMASAN
+================================================================================
+
+INFORMASI UMUM PROYEK
+================================================================================
+
+Nama Proyek: Inventory Sierra (Iventory-Sierra)
+Jenis Aplikasi: Sistem Manajemen Inventori Air Minum Kemasan
+Tujuan: Mengelola inventori produk air minum kemasan (botol dan galon) untuk 
+        perusahaan MBIP (Mitra Bhakti Investama Persada)
+Status: Production Ready
+Lokasi: d:\MBIP\Iventory-Sierra
+
+
+TEKNOLOGI YANG DIGUNAKAN
+================================================================================
+
+BACKEND:
+- Framework: Laravel 12.0 (PHP Framework)
+- PHP Version: ^8.2
+- Database: SQLite (default), support MySQL/PostgreSQL
+- ORM: Eloquent ORM
+- Authentication: Laravel Built-in Auth
+- Session Driver: Database
+
+FRONTEND:
+- CSS Framework: Tailwind CSS 4.0
+- Build Tool: Vite 7.0.7
+- JavaScript: Vanilla JS dengan Axios 1.11.0
+- Template Engine: Blade (Laravel)
+
+DEVELOPMENT TOOLS:
+- Package Manager: Composer (PHP), NPM (JavaScript)
+- Testing: PHPUnit 11.5.3
+- Code Quality: Laravel Pint 1.24
+- Development Server: Laravel Sail 1.41
+- Debugging: Laravel Pail 1.2.2
+- CLI: Laravel Tinker 2.10.1
+
+
+STRUKTUR DATABASE
+================================================================================
+
+TABEL 1: USERS
+- Untuk autentikasi pengguna sistem
+- Fields: id, name, email, password, remember_token, timestamps
+
+TABEL 2: ASSET_GALON
+- Mengelola aset galon perusahaan
+- Fields:
+  * id (Primary Key)
+  * tanggal (Date) - Tanggal transaksi
+  * pengirim (String) - Nama pengirim galon
+  * penerima (String) - Nama penerima galon
+  * deskripsi (String) - Deskripsi transaksi
+  * quantity (Integer) - Jumlah galon
+  * timestamps (created_at, updated_at)
+
+TABEL 3: KEMASAN_MASUK
+- Mencatat pembelian/penerimaan kemasan air minum
+- Fields:
+  * id (Primary Key)
+  * tanggal (Date)
+  * nama_pengirim (String) - Supplier/vendor
+  * nama_penerima (String) - Penerima barang
+  * kebutuhan_peruntukan (String) - Tujuan penggunaan
+  * deskripsi_barang (String) - Jenis produk
+  * isi_pcs (Integer) - Isi per dus dalam pieces
+  * satuan_dus (Integer) - Jumlah dus
+  * harga_exc_ppn (Decimal 15,2) - Harga sebelum pajak
+  * ppn (Decimal 15,2) - Pajak Pertambahan Nilai 11%
+  * harga_inc_ppn (Decimal 15,2) - Harga termasuk pajak
+  * total (Decimal 15,2)
+  * timestamps
+
+TABEL 4: KEMASAN_KELUAR
+- Mencatat penjualan/distribusi kemasan air minum
+- Fields:
+  * id (Primary Key)
+  * tanggal (Date)
+  * nama_pengirim (String)
+  * nama_penerima (String)
+  * kebutuhan_peruntukan (String) - Customer/tujuan
+  * deskripsi_barang (String)
+  * isi_pcs (Integer)
+  * satuan_dus (Integer)
+  * harga_exc_ppn (Decimal 15,2)
+  * ppn (Decimal 15,2)
+  * harga_inc_ppn (Decimal 15,2)
+  * is_profit (Boolean) - Apakah transaksi profit/non-profit
+  * timestamps
+
+TABEL 5: GALON_MASUK
+- Mencatat pembelian galon air minum
+- Fields:
+  * id (Primary Key)
+  * tanggal (Date)
+  * nama_pengirim (String)
+  * nama_penerima (String)
+  * kebutuhan_peruntukan (String)
+  * deskripsi_barang (String)
+  * satuan_galon (Integer) - Jumlah galon
+  * harga (Decimal) - Harga per galon Rp 18.000
+  * ppn (Decimal) - PPN 11%
+  * harga_inc_ppn (Decimal)
+  * timestamps
+
+TABEL 6: GALON_KELUAR
+- Mencatat distribusi galon air minum
+- Fields:
+  * id (Primary Key)
+  * tanggal (Date)
+  * nama_pengirim (String)
+  * nama_penerima (String)
+  * kebutuhan_peruntukan (String) - Lokasi/lantai tujuan
+  * deskripsi_barang (String)
+  * satuan_galon (Integer)
+  * harga_exc_ppn (Decimal)
+  * ppn (Decimal)
+  * harga_inc_ppn (Decimal)
+  * timestamps
+
+TABEL 7: CONTACTS
+- Menyimpan data kontak (pengirim, penerima, customer)
+- Fields:
+  * id (Primary Key)
+  * name (String)
+  * type (Enum: pengirim, penerima, customer, kebutuhan)
+  * category (Enum: masuk, keluar, galon_masuk, galon_keluar)
+  * price_type (String, nullable)
+  * timestamps
+
+TABEL 8: DROPDOWN_OPTIONS
+- Menyimpan opsi dropdown dinamis
+- Fields:
+  * id (Primary Key)
+  * category (String)
+  * value (String)
+  * harga_satuan (Decimal, nullable)
+  * timestamps
+
+
+FITUR UTAMA APLIKASI
+================================================================================
+
+1. AUTENTIKASI & KEAMANAN
+   - Login dengan email dan password
+   - Remember me functionality
+   - Session management
+   - Protected routes dengan middleware auth
+   - Logout dengan session invalidation
+
+2. DASHBOARD
+   - Statistik Kemasan (Masuk, Keluar, Profit, Non-Profit)
+   - Statistik Galon (Masuk, Keluar, Balance)
+   - Breakdown harga galon berdasarkan lokasi:
+     * Rp 20.000/galon (7 lokasi)
+     * Rp 19.000/galon (10 lokasi)
+     * Rp 9.910/galon (1 lokasi - Lantai 3 MBIP)
+   - Total Asset Galon
+   - Overall Balance (Total Keluar - Total Masuk)
+   - Recent Transactions (8 transaksi terakhir)
+   - Monthly Statistics (6 bulan terakhir)
+   - Filter data berdasarkan tanggal dan kategori
+
+3. MANAJEMEN ASSET GALON
+   - CRUD (Create, Read, Update, Delete) asset galon
+   - Filter berdasarkan tahun
+   - Pencarian umum dan spesifik (pengirim, penerima, deskripsi, tanggal)
+   - Pagination (20, 50, 100, atau semua data)
+   - Total quantity tracking
+
+4. KEMASAN MASUK (Pembelian)
+   - Input data pembelian kemasan
+   - Produk yang tersedia:
+     * Classic Cup 220ml - Rp 14.807/dus
+     * Botol compact 220ml - Rp 13.784/dus
+     * Botol premium 350ml - Rp 29.099/dus
+     * Classic botol 600ml - Rp 28.073/dus
+     * Classic botol 1500ml - Rp 28.500/dus
+   - Auto-calculate PPN 11%
+   - Filter tahun dan pagination
+   - Dropdown dinamis untuk pengirim, penerima, customer
+
+5. KEMASAN KELUAR (Penjualan/Distribusi)
+   - Input data penjualan/distribusi
+   - Kategori Profit:
+     a. Koperasi INTI (5 produk dengan harga berbeda)
+     b. Corporate Secretary (2 produk)
+     c. Grosir (3 produk)
+   - Kategori Non-Profit:
+     * DKM Mesjid INTI
+     * MBIP
+     * ITERA
+     * Kegiatan seminar kampus UKRI
+   - Auto-calculate pricing berdasarkan kategori
+   - Tracking profit vs non-profit
+   - Filter dan pencarian advanced
+
+6. GALON MASUK
+   - Input pembelian galon
+   - Harga tetap: Rp 18.000/galon
+   - Auto-calculate PPN 11%
+   - Filter dan pencarian
+   - Total keseluruhan tracking
+
+7. GALON KELUAR
+   - Distribusi galon ke berbagai lokasi
+   - Pricing berdasarkan lokasi (18 lokasi berbeda):
+     
+     HARGA Rp 20.000/galon:
+     - Lantai 4 IPMS
+     - Lantai 4 DAPEN
+     - Lantai 3 MGIU
+     - Lantai 2 INTENS
+     - Lantai 2 IBP
+     - WBI
+     - Palasari IPMS produksi
+     
+     HARGA Rp 19.000/galon:
+     - Palasari INTI Produksi
+     - Palasari ME Produksi
+     - Lantai 10
+     - Lantai 9
+     - Lantai 1 Lobby
+     - ME
+     - GEDUNG GKL
+     - SEJATI
+     - DOKUMEN
+     - GUDANG
+     
+     HARGA Rp 9.910/galon:
+     - Lantai 3 MBIP
+   
+   - Auto-calculate berdasarkan lokasi
+   - Filter dan pencarian advanced
+
+8. HPP CALCULATOR
+   - Kalkulator Harga Pokok Penjualan
+   - Tool untuk menghitung biaya produksi
+
+9. DROPDOWN MANAGEMENT
+   - Tambah/hapus opsi dropdown secara dinamis
+   - API endpoint untuk manajemen dropdown
+   - Kategori: pengirim, penerima, customer, kebutuhan
+
+
+ROUTING STRUKTUR
+================================================================================
+
+PUBLIC ROUTES:
+- GET  / → Redirect ke /login
+- GET  /login → Halaman login
+- POST /login → Proses login
+
+PROTECTED ROUTES (Middleware: auth):
+- GET  /dashboard → Dashboard utama
+- GET  /asset-galon → List asset galon
+- POST /asset-galon → Tambah asset galon
+- PUT  /asset-galon/{id} → Update asset galon
+- DELETE /asset-galon/{id} → Hapus asset galon
+
+- GET  /kemasan-masuk → List kemasan masuk
+- POST /kemasan-masuk → Tambah kemasan masuk
+- GET  /kemasan-masuk/{id}/edit → Get data untuk edit
+- PUT  /kemasan-masuk/{id} → Update kemasan masuk
+- DELETE /kemasan-masuk/{id} → Hapus kemasan masuk
+
+- GET  /kemasan-keluar → List kemasan keluar
+- POST /kemasan-keluar → Tambah kemasan keluar
+- GET  /kemasan-keluar/{id}/edit → Get data untuk edit
+- PUT  /kemasan-keluar/{id} → Update kemasan keluar
+- DELETE /kemasan-keluar/{id} → Hapus kemasan keluar
+
+- GET  /galon-masuk → List galon masuk
+- POST /galon-masuk → Tambah galon masuk
+- PUT  /galon-masuk/{id} → Update galon masuk
+- DELETE /galon-masuk/{id} → Hapus galon masuk
+
+- GET  /galon-keluar → List galon keluar
+- POST /galon-keluar → Tambah galon keluar
+- PUT  /galon-keluar/{id} → Update galon keluar
+- DELETE /galon-keluar/{id} → Hapus galon keluar
+
+- GET  /hpp-calculator → Kalkulator HPP
+
+API ROUTES:
+- POST /api/dropdown-option → Tambah opsi dropdown
+- DELETE /api/dropdown-option/delete → Hapus opsi dropdown
+
+
+CONTROLLERS
+================================================================================
+
+1. AuthController
+   - showLogin() → Tampilkan halaman login
+   - login() → Proses autentikasi
+   - logout() → Logout dan clear session
+
+2. DashboardController
+   - index() → Tampilkan dashboard dengan semua statistik
+   - Menghitung:
+     * Total kemasan masuk/keluar
+     * Profit vs non-profit
+     * Total galon masuk/keluar
+     * Breakdown harga galon per lokasi
+     * Asset galon
+     * Recent transactions
+     * Monthly statistics (6 bulan)
+
+3. InventoryController
+   - Asset Galon: assetGalon(), assetGalonStore(), assetGalonUpdate(), assetGalonDelete()
+   - Kemasan Masuk: kemasanMasuk(), storeKemasanMasuk(), editKemasanMasuk(), updateKemasanMasuk(), deleteKemasanMasuk()
+   - Kemasan Keluar: kemasanKeluar(), kemasanKeluarStore(), kemasanKeluarEdit(), kemasanKeluarUpdate(), kemasanKeluarDelete()
+   - Galon Masuk: galonMasuk(), galonMasukStore(), galonMasukUpdate(), galonMasukDelete()
+   - Galon Keluar: galonKeluar(), galonKeluarStore(), galonKeluarUpdate(), galonKeluarDelete()
+   - HPP Calculator: hppCalculator()
+   - Dropdown: addDropdownOption(), deleteDropdownOption()
+   - Helper: calculateKemasanKeluarPrice() → Menghitung harga otomatis
+
+
+MODELS (ELOQUENT ORM)
+================================================================================
+
+1. User → users table
+2. AssetGalon → asset_galon table
+3. KemasanMasuk → kemasan_masuk table
+4. KemasanKeluar → kemasan_keluar table
+5. GalonMasuk → galon_masuk table
+6. GalonKeluar → galon_keluar table
+7. Contact → contacts table
+8. DropdownOption → dropdown_options table
+
+Semua model menggunakan:
+- Mass assignment protection dengan $fillable
+- Date casting untuk field tanggal
+- Timestamps (created_at, updated_at)
+
+
+VIEWS (BLADE TEMPLATES)
+================================================================================
+
+LAYOUTS:
+- layouts/app.blade.php → Layout utama aplikasi
+- layouts/modern.blade.php → Layout modern alternatif
+
+AUTH:
+- auth/login.blade.php → Halaman login
+
+MAIN VIEWS:
+- dashboard.blade.php → Dashboard utama
+- inventory/asset-galon.blade.php → Manajemen asset galon
+- inventory/kemasan-masuk.blade.php → Input kemasan masuk
+- inventory/kemasan-keluar.blade.php → Input kemasan keluar
+- inventory/galon-masuk.blade.php → Input galon masuk
+- inventory/galon-keluar.blade.php → Input galon keluar
+- inventory/hpp-calculator.blade.php → Kalkulator HPP
+
+
+BUSINESS LOGIC & PRICING
+================================================================================
+
+KEMASAN MASUK (Harga Beli):
+- Classic Cup 220ml: Rp 14.807/dus
+- Botol compact 220ml: Rp 13.784/dus
+- Botol premium 350ml: Rp 29.099/dus
+- Classic botol 600ml: Rp 28.073/dus
+- Classic botol 1500ml: Rp 28.500/dus
+
+KEMASAN KELUAR (Harga Jual):
+
+A. PROFIT - Koperasi INTI:
+   - Classic Cup 220ml: Rp 16.396/dus
+   - Botol compact 220ml: Rp 16.216/dus
+   - Botol premium 350ml: Rp 32.432/dus
+   - Classic botol 600ml: Rp 31.532/dus
+   - Classic botol 1500ml: Rp 31.982/dus
+
+B. PROFIT - Corporate Secretary:
+   - Botol compact 220ml: Rp 38.000/dus
+   - Botol premium 350ml: Rp 38.000/dus
+
+C. PROFIT - Grosir:
+   - Botol compact 220ml: Rp 17.117/dus
+   - Botol premium 350ml: Rp 32.432/dus
+   - Classic botol 600ml: Rp 31.500/dus
+
+D. NON-PROFIT (Harga = Harga Beli):
+   - DKM Mesjid INTI
+   - MBIP
+   - ITERA
+   - Kegiatan seminar kampus UKRI
+
+GALON MASUK:
+- Harga beli tetap: Rp 18.000/galon
+- PPN 11% otomatis
+
+GALON KELUAR (Berdasarkan Lokasi):
+- Rp 20.000/galon: 7 lokasi (IPMS, DAPEN, MGIU, INTENS, IBP, WBI, Palasari IPMS)
+- Rp 19.000/galon: 10 lokasi (INTI, ME, Lantai 1-10, GKL, SEJATI, DOKUMEN, GUDANG)
+- Rp 9.910/galon: 1 lokasi (Lantai 3 MBIP - internal)
+
+PERHITUNGAN OTOMATIS:
+- PPN selalu 11% dari harga exclude PPN
+- Total = Harga Exclude PPN + PPN
+- Profit/Loss tracking otomatis
+
+
+FITUR PENCARIAN & FILTER
+================================================================================
+
+ASSET GALON:
+- Filter tahun (dropdown)
+- Pencarian umum (semua field)
+- Pencarian spesifik: pengirim, penerima, deskripsi, tanggal
+- Pagination: 20, 50, 100, atau semua
+
+KEMASAN MASUK:
+- Filter tahun
+- Pagination
+- Dropdown dinamis
+
+KEMASAN KELUAR:
+- Filter tahun
+- Pencarian umum
+- Pencarian spesifik: pengirim, penerima, kebutuhan, barang, tanggal
+- Pagination
+- Filter profit/non-profit
+
+GALON MASUK & KELUAR:
+- Filter tahun
+- Pencarian umum
+- Pencarian spesifik: pengirim, penerima, kebutuhan, barang, tanggal
+- Pagination
+
+
+DEPENDENCIES (COMPOSER)
+================================================================================
+
+PRODUCTION:
+- php: ^8.2
+- laravel/framework: ^12.0
+- laravel/tinker: ^2.10.1
+
+DEVELOPMENT:
+- fakerphp/faker: ^1.23 (Generate fake data)
+- laravel/pail: ^1.2.2 (Log viewer)
+- laravel/pint: ^1.24 (Code style fixer)
+- laravel/sail: ^1.41 (Docker development)
+- mockery/mockery: ^1.6 (Mocking framework)
+- nunomaduro/collision: ^8.6 (Error handler)
+- phpunit/phpunit: ^11.5.3 (Testing framework)
+
+
+DEPENDENCIES (NPM)
+================================================================================
+
+DEVELOPMENT:
+- @tailwindcss/vite: ^4.0.0
+- axios: ^1.11.0 (HTTP client)
+- concurrently: ^9.0.1 (Run multiple commands)
+- laravel-vite-plugin: ^2.0.0
+- tailwindcss: ^4.0.0
+- vite: ^7.0.7 (Build tool)
+
+
+KONFIGURASI ENVIRONMENT
+================================================================================
+
+DATABASE:
+- Default: SQLite
+- Support: MySQL, PostgreSQL
+- Connection: DB_CONNECTION=sqlite
+
+SESSION:
+- Driver: database
+- Lifetime: 120 minutes
+- Encrypt: false
+
+CACHE:
+- Store: database
+
+QUEUE:
+- Connection: database
+
+MAIL:
+- Mailer: log (development)
+- Host: 127.0.0.1
+- Port: 2525
+
+LOCALE:
+- App Locale: en
+- Fallback Locale: en
+- Faker Locale: en_US
+
+
+CARA INSTALASI & SETUP
+================================================================================
+
+1. CLONE/DOWNLOAD PROJECT
+   cd d:\MBIP\Iventory-Sierra
+
+2. INSTALL DEPENDENCIES
+   composer install
+   npm install
+
+3. SETUP ENVIRONMENT
+   copy .env.example .env
+   php artisan key:generate
+
+4. SETUP DATABASE
+   php artisan migrate
+   php artisan db:seed (optional - untuk data dummy)
+
+5. BUILD ASSETS
+   npm run build (production)
+   npm run dev (development)
+
+6. RUN SERVER
+   php artisan serve
+   
+   Atau gunakan composer script:
+   composer run dev (run all services)
+
+7. ACCESS APPLICATION
+   http://localhost:8000
+
+
+STRUKTUR FOLDER
+================================================================================
+
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── AuthController.php
+│   │   ├── DashboardController.php
+│   │   └── InventoryController.php
+│   └── Requests/
+│       └── KemasanMasukRequest.php
+├── Models/
+│   ├── AssetGalon.php
+│   ├── Contact.php
+│   ├── DropdownOption.php
+│   ├── GalonKeluar.php
+│   ├── GalonMasuk.php
+│   ├── KemasanKeluar.php
+│   ├── KemasanMasuk.php
+│   └── User.php
+└── Providers/
+    └── AppServiceProvider.php
+
+database/
+├── migrations/ (15 migration files)
+├── seeders/
+│   ├── ContactSeeder.php
+│   ├── DatabaseSeeder.php
+│   └── DropdownOptionsSeeder.php
+└── factories/
+    └── UserFactory.php
+
+resources/
+├── views/
+│   ├── auth/
+│   │   └── login.blade.php
+│   ├── inventory/
+│   │   ├── asset-galon.blade.php
+│   │   ├── galon-keluar.blade.php
+│   │   ├── galon-masuk.blade.php
+│   │   ├── hpp-calculator.blade.php
+│   │   ├── kemasan-keluar.blade.php
+│   │   └── kemasan-masuk.blade.php
+│   ├── layouts/
+│   │   ├── app.blade.php
+│   │   └── modern.blade.php
+│   └── dashboard.blade.php
+├── css/
+│   └── app.css
+├── js/
+│   ├── app.js
+│   └── bootstrap.js
+└── image/
+    ├── BG_buat_halamanLogin.jpg
+    ├── Logo_sierra.png
+    └── MitrabhaktiLogo.png
+
+public/
+├── css/
+│   ├── app.css
+│   └── kemasan-masuk.css
+├── js/
+│   └── app.js
+├── images/
+│   ├── BG_buat_halamanLogin.jpg
+│   ├── Logo_sierra.png
+│   └── MitrabhaktiLogo.png
+└── index.php
+
+routes/
+├── web.php (Main routes)
+└── console.php
+
+config/ (10 configuration files)
+storage/ (Logs, cache, sessions)
+tests/ (PHPUnit tests)
+vendor/ (Composer dependencies)
+
+
+KEAMANAN & BEST PRACTICES
+================================================================================
+
+1. AUTHENTICATION
+   - Password hashing dengan bcrypt
+   - Session regeneration setelah login
+   - CSRF protection pada semua form
+   - Remember me token
+
+2. AUTHORIZATION
+   - Middleware auth untuk protected routes
+   - Session-based authentication
+
+3. VALIDATION
+   - Request validation pada semua input
+   - Custom Form Request (KemasanMasukRequest)
+   - Database-level constraints
+
+4. DATABASE
+   - Eloquent ORM (SQL injection protection)
+   - Mass assignment protection
+   - Prepared statements
+
+5. ERROR HANDLING
+   - Laravel exception handler
+   - Collision untuk development
+   - Log channel configuration
+
+
+TESTING
+================================================================================
+
+Framework: PHPUnit 11.5.3
+Test Files:
+- tests/Feature/ExampleTest.php
+- tests/Unit/ExampleTest.php
+
+Run Tests:
+php artisan test
+atau
+composer run test
+
+
+PERFORMANCE OPTIMIZATION
+================================================================================
+
+1. DATABASE
+   - Indexing pada foreign keys
+   - Pagination untuk large datasets
+   - Eager loading untuk relationships
+
+2. CACHING
+   - Database cache driver
+   - Config caching: php artisan config:cache
+   - Route caching: php artisan route:cache
+   - View caching: php artisan view:cache
+
+3. ASSETS
+   - Vite untuk bundling
+   - CSS/JS minification
+   - Lazy loading images
+
+
+MAINTENANCE & MONITORING
+================================================================================
+
+1. LOGS
+   - Location: storage/logs/laravel.log
+   - Channel: stack (single)
+   - Level: debug
+   - Tool: Laravel Pail untuk real-time log viewing
+
+2. QUEUE MONITORING
+   - Queue connection: database
+   - Command: php artisan queue:listen
+
+3. BACKUP
+   - Database backup: inventory_sierra.sql included
+   - Regular backup recommended
+
+
+FUTURE ENHANCEMENTS
+================================================================================
+
+1. REPORTING
+   - Export ke Excel/PDF
+   - Laporan bulanan/tahunan
+   - Grafik penjualan
+
+2. INVENTORY ALERTS
+   - Low stock notification
+   - Expiry date tracking
+
+3. MULTI-USER
+   - Role-based access control
+   - User management
+   - Activity logs
+
+4. API
+   - RESTful API
+   - Mobile app integration
+
+5. ADVANCED FEATURES
+   - Barcode scanning
+   - Invoice generation
+   - Payment tracking
+   - Supplier management
+
+
+CONTACT & SUPPORT
+================================================================================
+
+Project Owner: MBIP (Mitra Bhakti Investama Persada)
+Framework: Laravel (https://laravel.com)
+Documentation: https://laravel.com/docs
+
+
+CATATAN PENTING
+================================================================================
+
+1. Sistem ini khusus untuk manajemen inventori air minum kemasan Sierra
+2. Harga sudah termasuk PPN 11%
+3. Sistem membedakan transaksi profit dan non-profit
+4. Pricing otomatis berdasarkan kategori customer dan lokasi
+5. Database default menggunakan SQLite untuk kemudahan deployment
+6. Semua transaksi tercatat dengan timestamp
+7. Support filter tahun dan pencarian advanced
+8. Pagination untuk performa optimal
+9. Dropdown dinamis untuk fleksibilitas data entry
+10. Dashboard real-time dengan statistik lengkap
+
+
+KESIMPULAN
+================================================================================
+
+Inventory Sierra adalah sistem manajemen inventori modern yang dibangun dengan 
+Laravel 12 dan Tailwind CSS 4. Sistem ini dirancang khusus untuk mengelola 
+inventori air minum kemasan (botol dan galon) dengan fitur lengkap meliputi:
+
+- Manajemen asset galon
+- Tracking kemasan masuk/keluar
+- Tracking galon masuk/keluar
+- Pricing otomatis berdasarkan kategori
+- Dashboard statistik real-time
+- Filter dan pencarian advanced
+- Profit/non-profit tracking
+- Multi-location pricing untuk galon
+
+Teknologi yang digunakan adalah state-of-the-art dengan Laravel 12, PHP 8.2, 
+Tailwind CSS 4, dan Vite 7, menjadikan aplikasi ini modern, cepat, dan mudah 
+di-maintain.
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================

@@ -107,6 +107,18 @@ class InventoryController extends Controller
             $query->whereYear('tanggal', $year);
         }
         
+        // Universal search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama_pengirim', 'like', '%' . $search . '%')
+                  ->orWhere('nama_penerima', 'like', '%' . $search . '%')
+                  ->orWhere('kebutuhan_peruntukan', 'like', '%' . $search . '%')
+                  ->orWhere('deskripsi_barang', 'like', '%' . $search . '%')
+                  ->orWhereDate('tanggal', $search);
+            });
+        }
+        
         $perPage = $request->get('per_page', 20);
         $data = $perPage === 'all' ? $query->orderBy('tanggal', 'desc')->get() : $query->orderBy('tanggal', 'desc')->paginate($perPage);
         $years = KemasanMasuk::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');

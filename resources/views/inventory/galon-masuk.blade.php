@@ -37,63 +37,65 @@
 </script>
 @endif
 
-<div class="flex justify-end mb-6">
-    <button onclick="openModal()" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
-        <i class="fas fa-plus mr-2"></i> Input Masuk
-    </button>
+<div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 mb-6">
+    <!-- Search Bar -->
+    <div class="flex-1 relative">
+        <form method="GET" action="{{ route('galon-masuk') }}" class="w-full">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Ketik untuk mencari... (pengirim, penerima, kebutuhan, barang, tanggal)" class="w-full px-4 lg:px-6 py-4 pl-12 lg:pl-14 text-sm lg:text-base border-2 border-blue-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50/50 shadow-lg transition font-medium">
+            <i class="fas fa-search absolute left-4 lg:left-5 top-1/2 transform -translate-y-1/2 text-blue-500 text-base lg:text-lg"></i>
+            @if(request('search'))
+                <button type="button" onclick="document.querySelector('input[name=search]').value=''; this.closest('form').submit();" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-blue-400 hover:text-blue-600 text-lg">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+            @endif
+        </form>
+    </div>
+    
+    <!-- Action Button -->
+    <div class="w-full lg:w-auto">
+        <button onclick="openModal()" class="w-full bg-blue-600 text-white px-4 lg:px-6 py-4 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition text-sm whitespace-nowrap">
+            <i class="fas fa-plus mr-2"></i>Input Masuk
+        </button>
+    </div>
 </div>
 
-<!-- Search & Filter Section -->
+<!-- Filter Section -->
 <div class="glass-card rounded-3xl p-6 mb-6">
-    <form method="GET" action="{{ route('galon-masuk') }}" class="space-y-4">
-        <div class="flex justify-between items-center mb-4">
-            <h3 class="text-lg font-bold text-slate-800">Filter & Pencarian</h3>
-            <select name="year" onchange="this.form.submit()" class="px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-                <option value="all" {{ $year == 'all' ? 'selected' : '' }}>Semua</option>
-                @foreach($years as $yearOption)
-                    <option value="{{ $yearOption }}" {{ $year == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
-                @endforeach
-            </select>
-        </div>
-        
-        <!-- General Search -->
-        <div class="mb-4">
-            <div class="relative">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari semua data (nama, barang, kebutuhan, tanggal...)" class="w-full px-4 py-3 pl-12 text-sm border-2 border-blue-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50">
-                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-500"></i>
+    <form method="GET" action="{{ route('galon-masuk') }}">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <h3 class="text-lg font-bold text-slate-800">🔧 Filter Lanjutan</h3>
+            <div class="flex flex-wrap gap-3">
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-semibold text-slate-600">Tahun:</label>
+                    <select name="year" onchange="this.form.submit()" class="px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm font-medium">
+                        <option value="all" {{ $year == 'all' ? 'selected' : '' }}>Semua Tahun</option>
+                        @foreach($years as $yearOption)
+                            <option value="{{ $yearOption }}" {{ $year == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-semibold text-slate-600">Tampilkan:</label>
+                    <select name="per_page" onchange="this.form.submit()" class="px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm font-medium">
+                        <option value="20" {{ request('per_page', 20) == 20 ? 'selected' : '' }}>20</option>
+                        <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+                        <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
+                        <option value="all" {{ request('per_page') == 'all' ? 'selected' : '' }}>Semua</option>
+                    </select>
+                </div>
             </div>
         </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
-                <input type="date" name="search_tanggal" value="{{ request('search_tanggal') }}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Pengirim</label>
-                <input type="text" name="search_pengirim" value="{{ request('search_pengirim') }}" placeholder="Cari pengirim..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Penerima</label>
-                <input type="text" name="search_penerima" value="{{ request('search_penerima') }}" placeholder="Cari penerima..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Kebutuhan</label>
-                <input type="text" name="search_kebutuhan" value="{{ request('search_kebutuhan') }}" placeholder="Cari kebutuhan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Barang</label>
-                <input type="text" name="search_barang" value="{{ request('search_barang') }}" placeholder="Cari barang..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-            </div>
-        </div>
-        
-        <div class="flex gap-2">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition text-sm">
-                <i class="fas fa-search mr-1"></i> Cari
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-2">
+            <button type="submit" class="w-full sm:w-auto bg-blue-600 text-white px-4 lg:px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition text-sm">
+                <i class="fas fa-search mr-2"></i>Cari
             </button>
-            <a href="{{ route('galon-masuk') }}" class="bg-slate-500 text-white px-4 py-2 rounded-xl hover:bg-slate-600 transition text-sm">
-                <i class="fas fa-refresh mr-1"></i> Reset
-            </a>
+            @if(request()->hasAny(['search', 'year']))
+                <a href="{{ route('galon-masuk') }}" class="w-full sm:w-auto bg-slate-200 text-slate-700 px-4 lg:px-6 py-3 rounded-2xl font-bold hover:bg-slate-300 shadow-sm transition text-sm text-center">
+                    <i class="fas fa-redo mr-2"></i>Reset Filter
+                </a>
+            @endif
         </div>
     </form>
 </div>
@@ -176,20 +178,11 @@
 </div>
 
 <!-- Pagination -->
-<div class="mt-6 flex justify-between items-center">
-    <div class="flex items-center gap-2">
-        <span class="text-sm text-slate-600">Tampilkan:</span>
-        <select name="per_page" onchange="window.location.href='{{ request()->url() }}?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(window.location.search)), per_page: this.value}).toString()" class="px-3 py-1 border border-slate-300 rounded-lg text-sm">
-            <option value="20" {{ request('per_page', 20) == 20 ? 'selected' : '' }}>20</option>
-            <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
-            <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
-            <option value="all" {{ request('per_page') == 'all' ? 'selected' : '' }}>Semua</option>
-        </select>
-    </div>
-    @if(request('per_page') !== 'all')
-        {{ $data->appends(request()->query())->links() }}
-    @endif
+@if(request('per_page') !== 'all')
+<div class="mt-6 flex justify-center">
+    {{ $data->appends(request()->query())->links() }}
 </div>
+@endif
 
 <!-- Modal Form -->
 <div id="formModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
