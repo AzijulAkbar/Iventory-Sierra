@@ -466,7 +466,7 @@ function addNewContact(type) {
     const nama = input.value.trim();
     
     if (nama) {
-        fetch('/api/dropdown-option', {
+        fetch('/api/contacts', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -474,12 +474,7 @@ function addNewContact(type) {
             },
             body: JSON.stringify({ name: nama, type: type, category: 'masuk' })
         })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-            return response.json();
-        })
+        .then(response => response.json())
         .then(data => {
             if (data.success) {
                 const dropdown = document.getElementById(type + '_dropdown');
@@ -505,30 +500,16 @@ function deleteContact(nama, type) {
         fetch('/api/contacts/' + encodeURIComponent(nama) + '/' + type + '/masuk', {
             method: 'DELETE',
             headers: {
-                'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ 
-                category: 'nama_' + type, 
-                value: nama 
-            })
+            }
         })
         .then(response => response.json())
         .then(data => {
-            if (data.success) {
-                const dropdown = document.getElementById(type + '_dropdown');
-                const items = dropdown.querySelectorAll('.flex.justify-between');
-                items.forEach(item => {
-                    if (item.textContent.includes(nama)) {
-                        item.remove();
-                    }
-                });
-                
-                if (document.getElementById('nama_' + type).value === nama) {
-                    document.getElementById('nama_' + type).value = '';
-                    document.getElementById(type + '_display').textContent = 'Pilih ' + (type === 'pengirim' ? 'Pengirim' : 'Penerima');
-                    document.getElementById(type + '_display').classList.add('text-slate-400');
-                    document.getElementById(type + '_display').classList.remove('text-slate-900');
+            const dropdown = document.getElementById(type + '_dropdown');
+            const items = dropdown.querySelectorAll('.flex.justify-between');
+            items.forEach(item => {
+                if (item.textContent.includes(nama)) {
+                    item.remove();
                 }
             });
             
@@ -550,7 +531,6 @@ function deleteContact(nama, type) {
         })
         .catch(error => {
             console.error('Error:', error);
-            showError('Terjadi kesalahan saat menghapus menu');
         });
     }
 }

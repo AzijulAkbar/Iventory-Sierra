@@ -53,4 +53,8 @@ Route::middleware(['auth'])->group(function () {
     // API untuk dropdown options
     Route::post('/api/dropdown-option', [InventoryController::class, 'addDropdownOption'])->name('api.dropdown-option.add');
     Route::delete('/api/dropdown-option/delete', [InventoryController::class, 'deleteDropdownOption'])->name('api.dropdown-option.delete');
+    
+    // API untuk contacts
+    Route::post('/api/contacts', [InventoryController::class, 'storeContact'])->name('api.contacts.store');
+    Route::delete('/api/contacts/{name}/{type}/{category}', [InventoryController::class, 'deleteContact'])->name('api.contacts.delete');
 });
