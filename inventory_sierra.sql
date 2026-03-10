@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jan 22, 2026 at 07:58 AM
+-- Generation Time: Mar 10, 2026 at 03:28 AM
 -- Server version: 8.0.30
 -- PHP Version: 8.2.29
 
@@ -74,39 +74,35 @@ CREATE TABLE `cache_locks` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dropdown_options`
+-- Table structure for table `contacts`
 --
 
-CREATE TABLE `dropdown_options` (
+CREATE TABLE `contacts` (
   `id` bigint UNSIGNED NOT NULL,
-  `category` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `value` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `harga_satuan` decimal(15,2) DEFAULT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` enum('pengirim','penerima','customer','kebutuhan') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` enum('masuk','keluar','galon_masuk','galon_keluar') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `price_type` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `dropdown_options`
+-- Dumping data for table `contacts`
 --
 
-INSERT INTO `dropdown_options` (`id`, `category`, `value`, `harga_satuan`, `created_at`, `updated_at`) VALUES
-(1, 'nama_pengirim', 'Ridha Rachdhlana', NULL, NOW(), NOW()),
-(2, 'nama_pengirim', 'Rifan Hidayat', NULL, NOW(), NOW()),
-(3, 'nama_pengirim', 'Teguh Eki', NULL, NOW(), NOW()),
-(4, 'nama_pengirim', 'Teguh Agus', NULL, NOW(), NOW()),
-(5, 'nama_penerima', 'Geusan', NULL, NOW(), NOW()),
-(6, 'nama_penerima', 'Indra', NULL, NOW(), NOW()),
-(7, 'kebutuhan_peruntukan', 'Kantor PT.INTI Moch.Toha', NULL, NOW(), NOW()),
-(8, 'kebutuhan_peruntukan', 'Pabrik PT.INTI Palasari', NULL, NOW(), NOW()),
-(9, 'deskripsi_barang', 'Classic botol 600ml', 28073.00, NOW(), NOW()),
-(10, 'deskripsi_barang', 'Botol premium 350ml', 29099.00, NOW(), NOW()),
-(11, 'deskripsi_barang', 'Classic botol 1500ml', 28500.00, NOW(), NOW()),
-(12, 'deskripsi_barang', 'Classic Cup 220ml', 14807.00, NOW(), NOW()),
-(13, 'deskripsi_barang', 'Botol compact 220ml', 13784.00, NOW(), NOW()),
-(14, 'isi_pcs', '12', NULL, NOW(), NOW()),
-(15, 'isi_pcs', '24', NULL, NOW(), NOW()),
-(16, 'isi_pcs', '48', NULL, NOW(), NOW());
+INSERT INTO `contacts` (`id`, `name`, `type`, `category`, `price_type`, `created_at`, `updated_at`) VALUES
+(1, 'Rifan Hidayat', 'pengirim', 'masuk', NULL, '2026-01-25 21:25:57', '2026-01-25 21:25:57'),
+(2, 'Ridha Rachdhlana', 'pengirim', 'masuk', NULL, '2026-01-25 21:25:57', '2026-01-25 21:25:57'),
+(3, 'Indra', 'penerima', 'masuk', NULL, '2026-01-25 21:25:57', '2026-01-25 21:25:57'),
+(4, 'Geusan', 'penerima', 'masuk', NULL, '2026-01-25 21:25:57', '2026-01-25 21:25:57'),
+(12, 'Indra', 'pengirim', 'keluar', NULL, '2026-01-26 01:36:15', '2026-01-26 01:36:15'),
+(13, 'Geusan', 'pengirim', 'keluar', NULL, '2026-01-26 01:36:15', '2026-01-26 01:36:15'),
+(17, 'Yulli', 'penerima', 'keluar', NULL, '2026-01-26 06:04:51', '2026-01-26 06:04:51'),
+(19, 'Kantor PT.INTI Moch.Toha', 'customer', 'masuk', NULL, '2026-01-29 23:17:37', '2026-01-29 23:17:37'),
+(22, 'pp', 'pengirim', 'masuk', NULL, '2026-03-09 20:26:54', '2026-03-09 20:26:54'),
+(23, 'ws', 'customer', 'masuk', NULL, '2026-03-09 20:26:58', '2026-03-09 20:26:58'),
+(24, 'rt', 'penerima', 'masuk', NULL, '2026-03-09 20:27:02', '2026-03-09 20:27:02');
 
 -- --------------------------------------------------------
 
@@ -802,38 +798,39 @@ CREATE TABLE `kemasan_masuk` (
 --
 
 INSERT INTO `kemasan_masuk` (`id`, `tanggal`, `nama_pengirim`, `nama_penerima`, `kebutuhan_peruntukan`, `deskripsi_barang`, `isi_pcs`, `satuan_dus`, `harga_exc_ppn`, `ppn`, `harga_inc_ppn`, `total`, `created_at`, `updated_at`) VALUES
-(1, '2025-10-10', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 10, 280730.00, 30880.00, 311610.00, 311610.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(2, '2025-10-10', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 10, 290990.00, 32009.00, 322999.00, 634609.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(3, '2025-10-10', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 1500ml', 12, 10, 285000.00, 31350.00, 316350.00, 950959.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(4, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 1418375.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(5, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 25, 370175.00, 40719.00, 410894.00, 1829269.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(6, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 25, 344600.00, 37906.00, 382506.00, 2211775.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(7, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 50, 689200.00, 75812.00, 765012.00, 2976787.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(8, '2025-10-22', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 25, 701825.00, 77201.00, 779026.00, 3755813.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(9, '2025-10-22', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 15, 206760.00, 22744.00, 229504.00, 3985316.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(10, '2025-11-04', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 50, 1403650.00, 154402.00, 1558052.00, 9528684.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(11, '2025-11-04', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 10, 290990.00, 32009.00, 322999.00, 9851683.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(12, '2025-11-04', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 37, 547859.00, 60264.00, 608123.00, 10459806.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(13, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 17, 251719.00, 27689.00, 279408.00, 10739214.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(14, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 20, 581980.00, 64018.00, 645998.00, 11385212.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(15, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 10, 137840.00, 15162.00, 153002.00, 11538215.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(16, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 50, 1403650.00, 154402.00, 1558052.00, 13096266.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(17, '2025-11-28', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 13563682.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(18, '2025-11-28', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 6, 88842.00, 9773.00, 98615.00, 13662296.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(19, '2025-11-28', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 8, 110272.00, 12130.00, 122402.00, 13784698.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(20, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 14252114.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(21, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 12, 177684.00, 19545.00, 197229.00, 14449343.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(22, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 8, 110272.00, 12130.00, 122402.00, 14571745.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(23, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 7, 203693.00, 22406.00, 226099.00, 14797844.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(24, '2025-12-18', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 105, 1447320.00, 159205.00, 1606525.00, 16404369.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(25, '2025-12-20', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 50, 1403650.00, 154402.00, 1558052.00, 17962421.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(26, '2025-12-20', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 25, 370175.00, 40719.00, 410894.00, 18373315.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(27, '2025-12-20', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 80, 1102720.00, 121299.00, 1224019.00, 19597334.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(28, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 8, 118456.00, 13030.00, 131486.00, 24317437.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(29, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 9, 261891.00, 28808.00, 290699.00, 24608136.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(30, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 4, 112292.00, 12352.00, 124644.00, 24732780.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(31, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 1500ml', 24, 3, 85500.00, 9405.00, 94905.00, 24827685.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27'),
-(32, '2026-01-15', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 25295101.00, '2026-01-21 05:43:27', '2026-01-21 05:43:27');
+(1, '2025-10-10', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 10, 280730.00, 30880.00, 311610.00, 311610.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(2, '2025-10-10', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 10, 290990.00, 32009.00, 322999.00, 634609.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(3, '2025-10-10', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 1500ml', 12, 10, 285000.00, 31350.00, 316350.00, 950959.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(4, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 1418374.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(5, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 25, 370175.00, 40719.00, 410894.00, 1829268.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(6, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 25, 344600.00, 37906.00, 382506.00, 2211774.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(7, '2025-10-14', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 50, 689200.00, 75812.00, 765012.00, 2976786.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(8, '2025-10-22', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 25, 701825.00, 77201.00, 779026.00, 3755812.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(9, '2025-10-22', 'Ridha Rachdhlana', 'Geusan', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 15, 206760.00, 22744.00, 229504.00, 3985316.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(10, '2025-11-04', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 50, 1403650.00, 154402.00, 1558052.00, 5543368.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(11, '2025-11-04', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 10, 290990.00, 32009.00, 322999.00, 5866367.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(12, '2025-11-04', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 37, 547859.00, 60264.00, 608123.00, 6474490.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(13, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 17, 251719.00, 27689.00, 279408.00, 6753898.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(14, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 20, 581980.00, 64018.00, 645998.00, 7399896.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(15, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 10, 137840.00, 15162.00, 153002.00, 7552898.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(16, '2025-11-21', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 50, 1403650.00, 154402.00, 1558052.00, 9110950.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(17, '2025-11-28', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 9578365.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(18, '2025-11-28', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 6, 88842.00, 9773.00, 98615.00, 9676980.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(19, '2025-11-28', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 8, 110272.00, 12130.00, 122402.00, 9799382.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(20, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 10266797.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(21, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 12, 177684.00, 19545.00, 197229.00, 10464026.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(22, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 8, 110272.00, 12130.00, 122402.00, 10586428.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(23, '2025-12-17', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 7, 203693.00, 22406.00, 226099.00, 10812527.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(24, '2025-12-18', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 105, 1447320.00, 159205.00, 1606525.00, 12419052.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(25, '2025-12-20', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 50, 1403650.00, 154402.00, 1558052.00, 13977104.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(26, '2025-12-20', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 25, 370175.00, 40719.00, 410894.00, 14387998.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(27, '2025-12-20', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol compact 220ml', 24, 80, 1102720.00, 121299.00, 1224019.00, 15612017.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(28, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic Cup 220ml', 48, 8, 118456.00, 13030.00, 131486.00, 15743503.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(29, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Botol premium 350ml', 24, 9, 261891.00, 28808.00, 290699.00, 16034202.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(30, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 4, 112292.00, 12352.00, 124644.00, 16158846.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(31, '2026-01-10', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 1500ml', 24, 3, 85500.00, 9405.00, 94905.00, 16253751.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(32, '2026-01-15', 'Rifan Hidayat', 'Indra', 'Kantor PT.INTI Moch.Toha', 'Classic botol 600ml', 24, 15, 421095.00, 46320.00, 467415.00, 16721166.00, '2026-01-21 05:43:27', '2026-01-25 20:20:23'),
+(34, '2026-03-10', 'pp', 'rt', 'ws', 'Classic Cup 220ml', 48, 1, 14807.00, 1629.00, 16436.00, 16737602.00, '2026-03-09 20:27:11', '2026-03-09 20:27:11');
 
 -- --------------------------------------------------------
 
@@ -859,7 +856,12 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (5, '2026_01_21_123803_create_kemasan_masuk_table', 1),
 (6, '2026_01_22_041015_create_kemasan_keluar_table', 2),
 (7, '2026_01_22_044441_create_galon_masuk_table', 3),
-(8, '2026_01_22_050246_create_galon_keluar_table', 4);
+(8, '2026_01_22_050246_create_galon_keluar_table', 4),
+(9, '2026_01_26_042451_create_contacts_table', 5),
+(10, '2026_01_26_083337_add_category_to_contacts_table', 6),
+(11, '2026_01_30_060338_add_customer_to_contacts_type_enum', 7),
+(12, '2026_01_30_064348_update_contacts_enum_for_galon', 8),
+(13, '2026_01_30_065313_add_price_type_to_contacts', 9);
 
 -- --------------------------------------------------------
 
@@ -893,7 +895,7 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('cjl3gGW8WWT2FgJYsvDmbZVheWI2LcRpfpBkefAg', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiTlhROEFwV1k1VEVhYXVYd0dqcEpacDBRTjVYSDVYY25saWFFTkRwRiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzY6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9rZW1hc2FuLWtlbHVhciI7czo1OiJyb3V0ZSI7czoxNDoia2VtYXNhbi1rZWx1YXIiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO30=', 1769068394);
+('gJXoafoIHhiyTrIbvxd7Vsjx6EdETu4rMsidMIu9', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiVVFoUVZZczg2UmVqeXA2WDk5d1puY1RmdmZBY0dUdjg4MTVUWXJCViI7czozOiJ1cmwiO2E6MDp7fXM6OToiX3ByZXZpb3VzIjthOjI6e3M6MzoidXJsIjtzOjM1OiJodHRwOi8vMTI3LjAuMC4xOjgwMDAva2VtYXNhbi1tYXN1ayI7czo1OiJyb3V0ZSI7czoxMzoia2VtYXNhbi1tYXN1ayI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjE7fQ==', 1773113231);
 
 -- --------------------------------------------------------
 
@@ -917,7 +919,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES
-(1, 'Admin Sierra', 'admin@sierra.com', '2026-01-21 05:43:27', '$2y$12$qfDk5wNo6j1CloyaqftYTukQCFtRm.0M.HUNTdfm/tz4ricYAzTOu', 'N0fhI4PIx9', '2026-01-21 05:43:27', '2026-01-21 05:43:27');
+(1, 'Admin Sierra', 'admin@sierra.com', '2026-01-21 05:43:27', '$2y$12$qfDk5wNo6j1CloyaqftYTukQCFtRm.0M.HUNTdfm/tz4ricYAzTOu', 'JjdxHmKo9p5jvyG01nmcrRs3H1yYLwCjXFWdXSQtvu2RInvPft0WbHcnJqdS', '2026-01-21 05:43:27', '2026-01-21 05:43:27');
 
 --
 -- Indexes for dumped tables
@@ -942,11 +944,10 @@ ALTER TABLE `cache_locks`
   ADD PRIMARY KEY (`key`);
 
 --
--- Indexes for table `dropdown_options`
+-- Indexes for table `contacts`
 --
-ALTER TABLE `dropdown_options`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `dropdown_options_category_value_index` (`category`,`value`);
+ALTER TABLE `contacts`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `failed_jobs`
@@ -1030,10 +1031,10 @@ ALTER TABLE `asset_galon`
   MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `dropdown_options`
+-- AUTO_INCREMENT for table `contacts`
 --
-ALTER TABLE `dropdown_options`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+ALTER TABLE `contacts`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -1069,13 +1070,13 @@ ALTER TABLE `kemasan_keluar`
 -- AUTO_INCREMENT for table `kemasan_masuk`
 --
 ALTER TABLE `kemasan_masuk`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `users`

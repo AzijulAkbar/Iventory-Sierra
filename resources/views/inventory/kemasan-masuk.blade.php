@@ -60,6 +60,17 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <h3 class="text-lg font-bold text-slate-800">🔧 Filter Lanjutan</h3>
             <div class="flex flex-wrap gap-3">
+                <select id="filter_kategori" onchange="filterTable()" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold shadow-sm">
+                    <option value="">Semua Customer</option>
+                </select>
+                <select id="filter_barang" onchange="filterTable()" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold shadow-sm">
+                    <option value="">Semua Barang</option>
+                    <option value="Classic Cup 220ml">Classic Cup 220ml</option>
+                    <option value="Botol compact 220ml">Botol compact 220ml</option>
+                    <option value="Botol premium 350ml">Botol premium 350ml</option>
+                    <option value="Classic botol 600ml">Classic botol 600ml</option>
+                    <option value="Classic botol 1500ml">Classic botol 1500ml</option>
+                </select>
                 <div class="flex items-center gap-2">
                     <label class="text-sm font-semibold text-slate-600">Tahun:</label>
                     <select name="year" onchange="this.form.submit()" class="px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm font-medium">
@@ -112,7 +123,7 @@
                 </div>
                 <div class="text-right">
                     <p class="text-sm text-slate-600">Total Bulan</p>
-                    <p class="text-xl font-black text-blue-700">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</p>
+                    <p class="text-xl font-black text-blue-700 month-total" data-month="{{ $loop->index }}">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</p>
                 </div>
             </button>
             
@@ -137,7 +148,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach($items as $item)
-                                <tr class="hover:bg-slate-50 transition">
+                                <tr class="data-row hover:bg-slate-50 transition" data-kategori="{{ $item->kebutuhan_peruntukan }}" data-barang="{{ $item->deskripsi_barang }}" data-total="{{ $item->harga_inc_ppn }}">
                                     <td class="p-5">{{ $item->tanggal->format('d-m-Y') }}</td>
                                     <td class="p-5 font-medium">{{ $item->nama_pengirim }}</td>
                                     <td class="p-5">{{ $item->nama_penerima }}</td>
@@ -163,9 +174,9 @@
                                     </td>
                                 </tr>
                             @endforeach
-                            <tr class="bg-blue-50 font-bold text-blue-900">
+                            <tr class="bg-blue-50 font-bold text-blue-900 total-row">
                                 <td colspan="10" class="p-5 text-right">TOTAL BULAN {{ strtoupper($month) }}</td>
-                                <td class="p-5 font-mono">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
+                                <td class="p-5 font-mono total-value" data-month="{{ $loop->index }}">Rp {{ number_format($items->sum('harga_inc_ppn'), 0, ',', '.') }}</td>
                                 <td></td>
                             </tr>
                         </tbody>
@@ -216,7 +227,7 @@
                             @endforeach
                             <div class="p-2 bg-slate-50 flex gap-2">
                                 <input type="text" id="new_pengirim" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('pengirim');}">
-                                <button type="button" onclick="addNewContact('pengirim')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
+                                <button type="button" onclick="event.stopPropagation(); addNewContact('pengirim');" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
                                     <i class="fas fa-plus text-xs"></i>
                                 </button>
                             </div>
@@ -242,7 +253,7 @@
                             @endforeach
                             <div class="p-2 bg-slate-50 flex gap-2">
                                 <input type="text" id="new_penerima" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('penerima');}">
-                                <button type="button" onclick="addNewContact('penerima')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
+                                <button type="button" onclick="event.stopPropagation(); addNewContact('penerima');" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
                                     <i class="fas fa-plus text-xs"></i>
                                 </button>
                             </div>
@@ -268,7 +279,7 @@
                             @endforeach
                             <div class="p-2 bg-slate-50 flex gap-2">
                                 <input type="text" id="new_customer" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" onkeypress="if(event.key==='Enter'){event.preventDefault();addNewContact('customer');}">
-                                <button type="button" onclick="addNewContact('customer')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
+                                <button type="button" onclick="event.stopPropagation(); addNewContact('customer');" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
                                     <i class="fas fa-plus text-xs"></i>
                                 </button>
                             </div>
@@ -349,7 +360,65 @@ function toggleMonth(id) {
         if (el.id !== id) el.classList.add('hidden');
     });
     document.getElementById(id).classList.toggle('hidden');
+    filterTable();
 }
+
+function filterTable() {
+    const kategori = document.getElementById('filter_kategori').value.toLowerCase();
+    const barang = document.getElementById('filter_barang').value.toLowerCase();
+    const rows = document.querySelectorAll('.data-row');
+    
+    rows.forEach(row => {
+        const rowKategori = row.getAttribute('data-kategori').toLowerCase();
+        const rowBarang = row.getAttribute('data-barang').toLowerCase();
+        
+        const matchKategori = !kategori || rowKategori === kategori;
+        const matchBarang = !barang || rowBarang === barang;
+        
+        row.style.display = (matchKategori && matchBarang) ? '' : 'none';
+    });
+    
+    updateMonthTotals();
+}
+
+function updateMonthTotals() {
+    const totalRows = document.querySelectorAll('.total-value');
+    const monthTotals = document.querySelectorAll('.month-total');
+    
+    totalRows.forEach(totalCell => {
+        const monthIndex = totalCell.getAttribute('data-month');
+        const monthContainer = document.getElementById('month-' + monthIndex);
+        const visibleRows = monthContainer.querySelectorAll('.data-row:not([style*="display: none"])');
+        
+        let total = 0;
+        visibleRows.forEach(row => {
+            total += parseFloat(row.getAttribute('data-total')) || 0;
+        });
+        
+        totalCell.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        
+        const headerTotal = document.querySelector('.month-total[data-month="' + monthIndex + '"]');
+        if (headerTotal) {
+            headerTotal.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
+    });
+}
+
+// Populate customer filter
+document.addEventListener('DOMContentLoaded', function() {
+    const rows = document.querySelectorAll('.data-row');
+    const customers = new Set();
+    rows.forEach(row => {
+        customers.add(row.getAttribute('data-kategori'));
+    });
+    const filterKategori = document.getElementById('filter_kategori');
+    customers.forEach(customer => {
+        const option = document.createElement('option');
+        option.value = customer;
+        option.textContent = customer;
+        filterKategori.appendChild(option);
+    });
+});
 
 function autoSetSatuan() {
     const barang = document.getElementById('deskripsi_barang').value;
@@ -364,6 +433,15 @@ function openModal() {
     document.getElementById('dataForm').action = '{{ route("kemasan-masuk.store") }}';
     document.getElementById('formMethod').value = '';
     document.getElementById('dataForm').reset();
+    document.getElementById('pengirim_display').textContent = 'Pilih Pengirim';
+    document.getElementById('pengirim_display').classList.add('text-slate-400');
+    document.getElementById('pengirim_display').classList.remove('text-slate-900');
+    document.getElementById('penerima_display').textContent = 'Pilih Penerima';
+    document.getElementById('penerima_display').classList.add('text-slate-400');
+    document.getElementById('penerima_display').classList.remove('text-slate-900');
+    document.getElementById('customer_display').textContent = 'Pilih Customer';
+    document.getElementById('customer_display').classList.add('text-slate-400');
+    document.getElementById('customer_display').classList.remove('text-slate-900');
     document.getElementById('isi_pcs_display').textContent = '-';
     document.getElementById('preview_exc').textContent = 'Rp 0';
     document.getElementById('preview_ppn').textContent = 'Rp 0';
@@ -400,8 +478,17 @@ function editItem(id, tanggal, pengirim, penerima, kebutuhan, barang, isi, satua
     
     document.getElementById('tanggal').value = tanggal;
     document.getElementById('nama_pengirim').value = pengirim;
+    document.getElementById('pengirim_display').textContent = pengirim;
+    document.getElementById('pengirim_display').classList.remove('text-slate-400');
+    document.getElementById('pengirim_display').classList.add('text-slate-900');
     document.getElementById('nama_penerima').value = penerima;
+    document.getElementById('penerima_display').textContent = penerima;
+    document.getElementById('penerima_display').classList.remove('text-slate-400');
+    document.getElementById('penerima_display').classList.add('text-slate-900');
     document.getElementById('kebutuhan_peruntukan').value = kebutuhan;
+    document.getElementById('customer_display').textContent = kebutuhan;
+    document.getElementById('customer_display').classList.remove('text-slate-400');
+    document.getElementById('customer_display').classList.add('text-slate-900');
     document.getElementById('deskripsi_barang').value = barang;
     document.getElementById('isi_pcs').value = isi;
     document.getElementById('isi_pcs_display').textContent = isi + ' pcs';
@@ -461,38 +548,46 @@ function selectItem(type, value) {
 }
 
 function addNewContact(type) {
-    event.stopPropagation();
+    if (event) event.stopPropagation();
     const input = document.getElementById('new_' + type);
     const nama = input.value.trim();
     
-    if (nama) {
-        fetch('/api/contacts', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ name: nama, type: type, category: 'masuk' })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const dropdown = document.getElementById(type + '_dropdown');
-                const lastItem = dropdown.querySelector('.bg-slate-50');
-                const newItem = document.createElement('div');
-                newItem.className = 'flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100';
-                newItem.innerHTML = `<span onclick="selectItem('${type}', '${nama}')" class="flex-1">${nama}</span><button type="button" onclick="deleteContact('${nama}', '${type}')" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>`;
-                dropdown.insertBefore(newItem, lastItem);
-                
-                selectItem(type, nama);
-                input.value = '';
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Gagal menambahkan data. Silakan coba lagi.');
-        });
+    if (!nama) {
+        alert('Nama tidak boleh kosong!');
+        return;
     }
+    
+    fetch('/api/contacts', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({ name: nama, type: type, category: 'masuk' })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            const dropdown = document.getElementById(type + '_dropdown');
+            const lastItem = dropdown.querySelector('.bg-slate-50');
+            const newItem = document.createElement('div');
+            newItem.className = 'flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100';
+            newItem.innerHTML = `<span onclick="selectItem('${type}', '${nama}')" class="flex-1">${nama}</span><button type="button" onclick="deleteContact('${nama}', '${type}')" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>`;
+            dropdown.insertBefore(newItem, lastItem);
+            
+            selectItem(type, nama);
+            input.value = '';
+        } else {
+            alert('Gagal menambahkan data.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Gagal menambahkan data. Silakan coba lagi.');
+    });
 }
 
 function deleteContact(nama, type) {

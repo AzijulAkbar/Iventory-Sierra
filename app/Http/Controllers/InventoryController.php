@@ -655,16 +655,29 @@ class InventoryController extends Controller
     {
         try {
             $validated = $request->validate([
-                'name' => 'required|string',
+                'name' => 'required|string|max:255',
                 'type' => 'required|in:pengirim,penerima,customer,kebutuhan',
                 'category' => 'required|in:masuk,keluar,galon_masuk,galon_keluar',
                 'price_type' => 'nullable|string'
             ]);
 
-            $contact = \App\Models\Contact::firstOrCreate($validated);
-            return response()->json(['success' => true, 'data' => $contact]);
+            // Check if contact already exists
+            $existingContact = \App\Models\Contact::where('name', $validated['name'])
+                ->where('type', $validated['type'])
+                ->where('category', $validated['category'])
+                ->first();
+            
+            if ($existingContact) {
+                return response()->json(['success' => true, 'data' => $existingContact, 'message' => 'Contact already exists']);
+            }
+
+            $contact = \App\Models\Contact::create($validated);
+            return response()->json(['success' => true, 'data' => $contact, 'message' => 'Contact created successfully']);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['success' => false, 'error' => 'Validation failed', 'details' => $e->errors()], 422);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+            \Log::error('Error creating contact: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()], 500);
         }
     }
 
