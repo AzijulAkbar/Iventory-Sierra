@@ -172,13 +172,26 @@ class DashboardController extends Controller
             ]);
         });
         
-        return view('dashboard', compact(
-            'kemasanMasukTotal', 'kemasanKeluarTotal', 'kemasanProfit', 'kemasanNonProfit', 'kemasanBalance',
-            'galonMasukTotal', 'galonKeluarTotal', 'galonBalance',
-            'galon20k', 'galon19k', 'galon9k',
-            'totalAssetGalon', 'assetLocations',
-            'totalMasuk', 'totalKeluar', 'overallBalance',
-            'recentTransactions', 'monthlyStats', 'allData'
-        ));
+        return \Inertia\Inertia::render('Dashboard', [
+            'kemasanMasukTotal' => $kemasanMasukTotal,
+            'kemasanKeluarTotal' => $kemasanKeluarTotal,
+            'kemasanProfit' => $kemasanProfit,
+            'kemasanNonProfit' => $kemasanNonProfit,
+            'kemasanBalance' => $kemasanBalance,
+            'galonMasukTotal' => $galonMasukTotal,
+            'galonKeluarTotal' => $galonKeluarTotal,
+            'galonBalance' => $galonBalance,
+            'galon20k' => $galon20k,
+            'galon19k' => $galon19k,
+            'galon9k' => $galon9k,
+            'totalAssetGalon' => $totalAssetGalon,
+            'assetLocations' => $assetLocations,
+            'totalMasuk' => $totalMasuk,
+            'totalKeluar' => $totalKeluar,
+            'overallBalance' => $overallBalance,
+            'recentTransactions' => $recentTransactions,
+            'monthlyStats' => $monthlyStats,
+            'allData' => $allData
+        ]);
     }
 }

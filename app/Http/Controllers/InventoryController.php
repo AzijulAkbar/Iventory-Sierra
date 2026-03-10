@@ -8,6 +8,7 @@ use App\Models\KemasanMasuk;
 use App\Models\KemasanKeluar;
 use App\Models\DropdownOption;
 use App\Http\Requests\KemasanMasukRequest;
+use Inertia\Inertia;
 
 class InventoryController extends Controller
 {
@@ -59,7 +60,7 @@ class InventoryController extends Controller
         $years = AssetGalon::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
         $total = AssetGalon::sum('quantity');
         
-        return view('inventory.asset-galon', compact('assets', 'total', 'years', 'year'));
+        return Inertia::render('Inventory/AssetGalon', compact('assets', 'total', 'years', 'year'));
     }
 
     public function assetGalonStore(Request $request)
@@ -132,7 +133,7 @@ class InventoryController extends Controller
             'kebutuhan_peruntukan' => $customerList
         ];
         
-        return view('inventory.kemasan-masuk', compact('data', 'pengirimList', 'penerimaList', 'customerList', 'years', 'year', 'dropdownOptions'));
+        return Inertia::render('Inventory/KemasanMasuk', compact('data', 'pengirimList', 'penerimaList', 'customerList', 'years', 'year', 'dropdownOptions'));
     }
 
     public function storeKemasanMasuk(KemasanMasukRequest $request)
@@ -280,7 +281,7 @@ class InventoryController extends Controller
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'keluar')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'keluar')->pluck('name');
         
-        return view('inventory.kemasan-keluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year', 'pengirimList', 'penerimaList'));
+        return Inertia::render('Inventory/KemasanKeluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year', 'pengirimList', 'penerimaList'));
     }
 
     public function kemasanKeluarStore(Request $request)
@@ -444,7 +445,7 @@ class InventoryController extends Controller
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'galon_masuk')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'galon_masuk')->pluck('name');
         $kebutuhanList = \App\Models\Contact::where('type', 'kebutuhan')->where('category', 'galon_masuk')->pluck('name');
-        return view('inventory.galon-masuk', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'kebutuhanList', 'years', 'year'));
+        return Inertia::render('Inventory/GalonMasuk', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'kebutuhanList', 'years', 'year'));
     }
 
     public function galonMasukStore(Request $request)
@@ -548,7 +549,7 @@ class InventoryController extends Controller
         $totalKeseluruhan = $data->sum('harga_inc_ppn');
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'galon_keluar')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'galon_keluar')->pluck('name');
-        return view('inventory.galon-keluar', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'years', 'year'));
+        return Inertia::render('Inventory/GalonKeluar', compact('data', 'totalKeseluruhan', 'pengirimList', 'penerimaList', 'years', 'year'));
     }
 
     public function galonKeluarStore(Request $request)
@@ -689,6 +690,6 @@ class InventoryController extends Controller
 
     public function hppCalculator()
     {
-        return view('inventory.hpp-calculator');
+        return Inertia::render('Inventory/HppCalculator');
     }
 }
