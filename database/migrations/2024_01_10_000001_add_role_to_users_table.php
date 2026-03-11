@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('contacts', function (Blueprint $table) {
-            $table->string('price_type')->nullable()->after('category');
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', ['superadmin', 'admin'])->default('admin')->after('email');
         });
     }
 
     public function down(): void
     {
-        Schema::table('contacts', function (Blueprint $table) {
-            $table->dropColumn('price_type');
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('role');
         });
     }
 };

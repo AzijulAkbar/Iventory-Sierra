@@ -1,0 +1,87 @@
+### Login Superadmin
+POST http://127.0.0.1:8000/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@sierra.com",
+  "password": "password"
+}
+
+###
+
+### Get Current User
+GET http://127.0.0.1:8000/api/user
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+
+### Get All Users (Superadmin Only)
+GET http://127.0.0.1:8000/api/users
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+
+### Create Admin User (Superadmin Only)
+POST http://127.0.0.1:8000/api/users
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "name": "Admin Baru",
+  "email": "admin2@sierra.com",
+  "password": "password123",
+  "role": "admin"
+}
+
+###
+
+### Create Superadmin User (Superadmin Only)
+POST http://127.0.0.1:8000/api/users
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "name": "Superadmin Baru",
+  "email": "superadmin2@sierra.com",
+  "password": "password123",
+  "role": "superadmin"
+}
+
+###
+
+### Update User (Superadmin Only)
+PUT http://127.0.0.1:8000/api/users/2
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "name": "Admin Updated",
+  "email": "admin2@sierra.com",
+  "password": "newpassword123",
+  "role": "superadmin"
+}
+
+###
+
+### Update User Without Password (Superadmin Only)
+PUT http://127.0.0.1:8000/api/users/2
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "name": "Admin Updated",
+  "email": "admin2@sierra.com",
+  "role": "admin"
+}
+
+###
+
+### Delete User (Superadmin Only)
+DELETE http://127.0.0.1:8000/api/users/2
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+
+### Logout
+POST http://127.0.0.1:8000/api/logout
+Authorization: Bearer YOUR_TOKEN_HERE
