@@ -34,7 +34,7 @@ const currentDate = ref('Loading...');
 let clockInterval = null;
 
 const formatRupiah = (value) => {
-    return 'Rp ' + (value || 0).toLocaleString('id-ID');
+    return 'Rp ' + Math.floor(value || 0).toLocaleString('id-ID');
 };
 
 const formatDate = (dateString) => {
@@ -230,113 +230,124 @@ onBeforeUnmount(() => {
     <AppLayout>
         <Head title="Dashboard - Sierra Inventory System" />
 
-        <div class="mb-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-            <div>
-                <h2 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">Selamat Datang, {{ user?.name }}</h2>
-                <p class="text-slate-500 italic">Sistem Inventory Management Air Sierra</p>
+        <div class="mb-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            <div class="flex-1">
+                <h2 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Selamat Datang, {{ user?.name }}</h2>
+                <p class="text-slate-500 italic text-sm">Sistem Inventory Management Air Sierra</p>
             </div>
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
-                <select v-model="selectedMonth" @change="filterByMonth" class="w-full sm:w-auto px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+            <div class="flex flex-row items-center gap-4">
+                <select v-model="selectedMonth" @change="filterByMonth" class="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold bg-white shadow-sm">
                     <option value="">Semua Bulan</option>
                     <option v-for="month in availableMonths" :key="month" :value="month">{{ month }}</option>
                 </select>
-                <div class="text-left sm:text-right">
-                    <div class="text-xl lg:text-2xl font-black text-blue-600">{{ currentTime }}</div>
-                    <p class="text-xs lg:text-sm text-slate-500">{{ currentDate }}</p>
+                <div class="text-right border-l-2 pl-4 border-slate-200">
+                    <div class="text-xl font-black text-blue-600 leading-none mb-1">{{ currentTime }}</div>
+                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">{{ currentDate }}</p>
                 </div>
             </div>
         </div>
 
         <!-- Main Balance Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div class="glass-card p-6 rounded-3xl shadow-lg border-l-4 border-green-500">
                 <div class="flex items-center justify-between mb-2">
-                    <p class="text-xs text-slate-500 uppercase tracking-wider">Total Pemasukan</p>
-                    <i class="fas fa-arrow-down text-green-500 text-xl"></i>
+                    <p class="text-sm text-slate-500 font-bold">Uang Masuk (Omset Total)</p>
+                    <i class="fas fa-arrow-up border p-1.5 rounded-lg bg-green-50/50 border-green-200 text-green-500 text-sm"></i>
                 </div>
-                <p class="text-3xl font-black text-green-600">{{ formatRupiah(stats.totalMasuk) }}</p>
-                <p class="text-xs text-slate-500 mt-2">Kemasan + Galon</p>
+                <p class="text-3xl font-black text-slate-900">{{ formatRupiah(stats.totalKeluar) }}</p>
+                <p class="text-xs text-slate-500 mt-2 font-medium">Kms ({{ formatRupiah(stats.kemasanKeluarTotal) }}) + Gln ({{ formatRupiah(stats.galonKeluarTotal) }})</p>
             </div>
             
             <div class="glass-card p-6 rounded-3xl shadow-lg border-l-4 border-orange-500">
                 <div class="flex items-center justify-between mb-2">
-                    <p class="text-xs text-slate-500 uppercase tracking-wider">Total Pengeluaran</p>
-                    <i class="fas fa-arrow-up text-orange-500 text-xl"></i>
+                    <p class="text-sm text-slate-500 font-bold">Uang Keluar (Belanja Total)</p>
+                    <i class="fas fa-arrow-down border p-1.5 rounded-lg bg-orange-50/50 border-orange-200 text-orange-500 text-sm"></i>
                 </div>
-                <p class="text-3xl font-black text-orange-600">{{ formatRupiah(stats.totalKeluar) }}</p>
-                <p class="text-xs text-slate-500 mt-2">Kemasan + Galon</p>
+                <p class="text-3xl font-black text-slate-900">{{ formatRupiah(stats.totalMasuk) }}</p>
+                <p class="text-xs text-slate-500 mt-2 font-medium">Kms ({{ formatRupiah(stats.kemasanMasukTotal) }}) + Gln ({{ formatRupiah(stats.galonMasukTotal) }})</p>
             </div>
             
             <div :class="['glass-card p-6 rounded-3xl shadow-lg border-l-4', stats.overallBalance >= 0 ? 'border-blue-500' : 'border-red-500']">
                 <div class="flex items-center justify-between mb-2">
-                    <p class="text-xs text-slate-500 uppercase tracking-wider">Balance Keseluruhan</p>
-                    <i :class="['fas fa-balance-scale text-xl', stats.overallBalance >= 0 ? 'text-blue-500' : 'text-red-500']"></i>
+                    <p class="text-sm text-slate-500 font-bold">Balance Keseluruhan</p>
+                    <i :class="['fas fa-balance-scale border p-1.5 rounded-lg text-sm', stats.overallBalance >= 0 ? 'bg-blue-50/50 border-blue-200 text-blue-500' : 'bg-red-50/50 border-red-200 text-red-500']"></i>
                 </div>
-                <p :class="['text-3xl font-black', stats.overallBalance >= 0 ? 'text-blue-600' : 'text-red-600']">{{ formatRupiah(stats.overallBalance) }}</p>
-                <p class="text-xs text-slate-500 mt-2">{{ stats.overallBalance >= 0 ? 'Profit' : 'Loss' }}</p>
+                <p class="text-3xl font-black text-slate-900">{{ formatRupiah(stats.overallBalance) }}</p>
+                <p class="text-xs text-slate-500 mt-2 font-semibold">{{ stats.overallBalance >= 0 ? 'Profit Bersih (Plus)' : 'Defisit (Minus)' }}</p>
             </div>
         </div>
 
         <!-- Kemasan Stats -->
-        <div class="mb-6">
-            <h3 class="text-lg font-black mb-4 flex items-center"><i class="fas fa-wine-bottle text-blue-600 mr-2"></i> Statistik Air Kemasan</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Masuk Total</p>
-                    <p class="text-xl font-black text-green-600">{{ formatRupiah(stats.kemasanMasukTotal) }}</p>
+        <div class="mb-8">
+            <h3 class="text-lg font-black mb-4 flex items-center"><i class="fas fa-wine-bottle border p-1.5 rounded-lg bg-blue-50 border-blue-200 text-blue-600 mr-2 text-sm"></i> Statistik Air Kemasan</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-orange-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-truck-loading"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Belanja Restock (Masuk)</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ formatRupiah(stats.kemasanMasukTotal) }}</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Keluar Total</p>
-                    <p class="text-xl font-black text-orange-600">{{ formatRupiah(stats.kemasanKeluarTotal) }}</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-green-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-box-open"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Omset Penjualan (Keluar)</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ formatRupiah(stats.kemasanKeluarTotal) }}</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Profit</p>
-                    <p class="text-xl font-black text-green-700">{{ formatRupiah(stats.kemasanProfit) }}</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-emerald-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-chart-line"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Profit (Komersial)</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ formatRupiah(stats.kemasanProfit) }}</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Non-Profit</p>
-                    <p class="text-xl font-black text-blue-700">{{ formatRupiah(stats.kemasanNonProfit) }}</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-slate-400 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-hand-holding-heart"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Nilai Non-Profit (Keluar)</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ formatRupiah(stats.kemasanNonProfit) }}</p>
                 </div>
             </div>
         </div>
 
         <!-- Galon Stats -->
-        <div class="mb-6">
-            <h3 class="text-lg font-black mb-4 flex items-center"><i class="fas fa-fill-drip text-indigo-600 mr-2"></i> Statistik Air Galon</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Masuk Total</p>
-                    <p class="text-xl font-black text-green-600">{{ formatRupiah(stats.galonMasukTotal) }}</p>
+        <div class="mb-8">
+            <h3 class="text-lg font-black mb-4 flex items-center"><i class="fas fa-fill-drip border p-1.5 rounded-lg bg-indigo-50 border-indigo-200 text-indigo-600 mr-2 text-sm"></i> Statistik Air Galon</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-orange-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-truck-loading"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Belanja Restock (Masuk)</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ formatRupiah(stats.galonMasukTotal) }}</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Keluar Total</p>
-                    <p class="text-xl font-black text-orange-600">{{ formatRupiah(stats.galonKeluarTotal) }}</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-green-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-parachute-box"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Omset Penjualan (Keluar)</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ formatRupiah(stats.galonKeluarTotal) }}</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Asset Galon</p>
-                    <p class="text-xl font-black text-purple-600">{{ totalAssetGalon }} Pcs</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-purple-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-database"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Total Asset Fisik Galon</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ totalAssetGalon }} Pcs</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Penyebaran Asset</p>
-                    <p class="text-xl font-black text-purple-600">{{ assetLocations }} Titik</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-pink-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-map-marked-alt"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Penyebaran Distribusi</p>
+                    <p class="text-xl font-black text-slate-900 relative z-10">{{ assetLocations }} Titik Lokasi</p>
                 </div>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                <div class="glass-card p-5 rounded-2xl border-l-4 border-blue-500">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Galon Rp 20.000</p>
-                    <p class="text-2xl font-black text-blue-600">{{ formatRupiah(galonStats.galon20k_total) }}</p>
-                    <p class="text-xs text-slate-400 mt-1">{{ galonStats.galon20k_qty }} Galon</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-blue-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-tags"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Distribusi Tier 1 (± Rp 20rb)</p>
+                    <p class="text-2xl font-black text-slate-900 relative z-10">{{ formatRupiah(galonStats.galon20k_total) }}</p>
+                    <p class="text-xs text-slate-500 mt-1 font-semibold relative z-10">{{ galonStats.galon20k_qty }} Galon Terjual</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl border-l-4 border-indigo-500">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Galon Rp 19.000</p>
-                    <p class="text-2xl font-black text-indigo-600">{{ formatRupiah(galonStats.galon19k_total) }}</p>
-                    <p class="text-xs text-slate-400 mt-1">{{ galonStats.galon19k_qty }} Galon</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-indigo-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-tags"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Distribusi Tier 2 (± Rp 19rb)</p>
+                    <p class="text-2xl font-black text-slate-900 relative z-10">{{ formatRupiah(galonStats.galon19k_total) }}</p>
+                    <p class="text-xs text-slate-500 mt-1 font-semibold relative z-10">{{ galonStats.galon19k_qty }} Galon Terjual</p>
                 </div>
-                <div class="glass-card p-5 rounded-2xl border-l-4 border-purple-500">
-                    <p class="text-xs text-slate-500 uppercase mb-1">Galon Rp 9.910</p>
-                    <p class="text-2xl font-black text-purple-600">{{ formatRupiah(galonStats.galon9k_total) }}</p>
-                    <p class="text-xs text-slate-400 mt-1">{{ galonStats.galon9k_qty }} Galon</p>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-purple-500 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-[0.04] text-5xl pointer-events-none"><i class="fas fa-tags"></i></div>
+                    <p class="text-sm text-slate-500 font-bold mb-1 relative z-10">Distribusi Dasar (± Rp 9rb)</p>
+                    <p class="text-2xl font-black text-slate-900 relative z-10">{{ formatRupiah(galonStats.galon9k_total) }}</p>
+                    <p class="text-xs text-slate-500 mt-1 font-semibold relative z-10">{{ galonStats.galon9k_qty }} Galon Terjual</p>
                 </div>
             </div>
         </div>
