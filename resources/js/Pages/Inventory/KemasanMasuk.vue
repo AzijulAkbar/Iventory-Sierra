@@ -15,6 +15,8 @@ const props = defineProps({
     dropdownOptions: Object
 });
 
+const defaultProfitCategories = ['Rumah Tangga', 'Warkop', 'Toko', 'Grosir', 'Kantor', 'Pabrik'];
+
 // Search and Filter State
 const searchStr = ref(new URLSearchParams(window.location.search).get('search') || '');
 const selectedYear = ref(props.year || 'all');
@@ -118,10 +120,18 @@ const defaultIsiPcsConfig = {
 };
 
 const customKemasanItems = ref({});
+const categoryPriceTypes = ref({});
+const customCategories = ref([]);
+const customPriceTypesMap = ref({});
+const deletedDefaultPriceTypes = ref([]);
 
 onMounted(() => {
     try {
         customKemasanItems.value = JSON.parse(localStorage.getItem('customKemasanItems') || '{}');
+        customPriceTypesMap.value = JSON.parse(localStorage.getItem('customPriceTypesMap') || '{}');
+        deletedDefaultPriceTypes.value = JSON.parse(localStorage.getItem('deletedDefaultPriceTypes') || '[]');
+        customCategories.value = JSON.parse(localStorage.getItem('customProfitCategories') || '[]');
+        categoryPriceTypes.value = JSON.parse(localStorage.getItem('categoryPriceTypes') || '{}');
     } catch(e) {}
     document.addEventListener('click', closeAllDropdowns);
 });
@@ -166,11 +176,15 @@ const dropdowns = ref({
 
 const newContactName = ref({
     pengirim: '',
-    penerima: '',
-    kebutuhan: ''
+    penerima: ''
 });
 
 const newBarang = ref({ nama: '', isi: '', harga: '' });
+const newKategoriName = ref('');
+const newKategoriType = ref('');
+const isCustomPriceMode = ref(false);
+const newCustomPriceTypeName = ref('');
+const newCustomPriceTypePrices = ref({});
 
 // Use local refs for dropdown options to allow easy updates without refreshing inertia props
 const localDropdowns = ref({
@@ -186,14 +200,17 @@ const toggleDrop = (type) => {
 };
 
 const selectContact = (type, value) => {
-    if (type === 'kebutuhan') {
-        form.kebutuhan_peruntukan = value;
-    } else if (type === 'barang') {
+    if (type === 'barang') {
         form.deskripsi_barang = value;
     } else {
         form[`nama_${type}`] = value;
     }
     dropdowns.value[type] = false;
+};
+
+const selectKategori = (val) => {
+    form.kebutuhan_peruntukan = val;
+    dropdowns.value.kebutuhan = false;
 };
 
 const addContact = async (type) => {
@@ -231,14 +248,92 @@ const deleteContact = async (name, type) => {
                 localDropdowns.value[type] = localDropdowns.value[type].filter(i => i !== name);
                 
                 // Clear selected if deleted
-                if (type === 'kebutuhan' && form.kebutuhan_peruntukan === name) {
-                    form.kebutuhan_peruntukan = '';
-                } else if (form[`nama_${type}`] === name) {
+                if (form[`nama_${type}`] === name) {
                     form[`nama_${type}`] = '';
                 }
             }
         } catch (e) {
             console.error(e);
+        }
+    }
+};
+
+const addKategori = () => {
+    const nama = newKategoriName.value.trim();
+    let pType = isCustomPriceMode.value ? 'new_custom' : newKategoriType.value;
+    
+    if (!nama || !pType) return alert('Isi nama & tipe harga!');
+    if (customCategories.value.includes(nama) || defaultProfitCategories.includes(nama)) return alert('Sudah ada!');
+    
+    // Validate if dynamic price type
+    if (isCustomPriceMode.value && !newCustomPriceTypeName.value.trim()) {
+        return alert('Nama Tipe Harga Baru harus diisi!');
+    }
+    
+    // If it's a new custom type, generate a key and save the prices map
+    if (pType === 'new_custom') {
+        const typeKey = 'custom_' + newCustomPriceTypeName.value.trim().toLowerCase().replace(/\s+/g, '_');
+        pType = typeKey;
+        
+        const pricesToSave = {};
+        for(const prod of Object.keys(defaultPrices)) {
+            pricesToSave[prod] = parseFloat(newCustomPriceTypePrices.value[prod]) || 0;
+        }
+        for(const prod of Object.keys(customKemasanItems.value)) {
+            pricesToSave[prod] = parseFloat(newCustomPriceTypePrices.value[prod]) || 0;
+        }
+        
+        customPriceTypesMap.value[pType] = {
+            name: newCustomPriceTypeName.value.trim(),
+            prices: pricesToSave
+        };
+        localStorage.setItem('customPriceTypesMap', JSON.stringify(customPriceTypesMap.value));
+    }
+    
+    customCategories.value.push(nama);
+    categoryPriceTypes.value[nama] = pType;
+    localStorage.setItem('customProfitCategories', JSON.stringify(customCategories.value));
+    localStorage.setItem('categoryPriceTypes', JSON.stringify(categoryPriceTypes.value));
+    
+    selectKategori(nama);
+    newKategoriName.value = '';
+    newKategoriType.value = '';
+    isCustomPriceMode.value = false;
+    newCustomPriceTypeName.value = '';
+    newCustomPriceTypePrices.value = {};
+};
+
+const deleteKategori = (kat) => {
+    if (confirm(`Hapus kategori ${kat}?`)) {
+        customCategories.value = customCategories.value.filter(c => c !== kat);
+        delete categoryPriceTypes.value[kat];
+        localStorage.setItem('customProfitCategories', JSON.stringify(customCategories.value));
+        localStorage.setItem('categoryPriceTypes', JSON.stringify(categoryPriceTypes.value));
+        if (form.kebutuhan_peruntukan === kat) form.kebutuhan_peruntukan = '';
+    }
+};
+
+const deletePriceType = (typeKey) => {
+    const isDefault = ['harga_inti', 'harga_grosir', 'harga_ecer'].includes(typeKey);
+    const typeNames = {
+        'harga_inti': 'Harga Inti',
+        'harga_grosir': 'Harga Grosir',
+        'harga_ecer': 'Harga Ecer'
+    };
+    
+    const typeName = isDefault ? typeNames[typeKey] : (customPriceTypesMap.value[typeKey]?.name || 'Tipe Harga ini');
+    
+    if (confirm(`Hapus ${typeName}?`)) {
+        if (isDefault) {
+             deletedDefaultPriceTypes.value.push(typeKey);
+             localStorage.setItem('deletedDefaultPriceTypes', JSON.stringify(deletedDefaultPriceTypes.value));
+        } else {
+             delete customPriceTypesMap.value[typeKey];
+             localStorage.setItem('customPriceTypesMap', JSON.stringify(customPriceTypesMap.value));
+        }
+        
+        if (newKategoriType.value === typeKey) {
+            newKategoriType.value = '';
         }
     }
 };
@@ -570,16 +665,58 @@ const formatDate = (dateString) => {
                                 <i class="fas fa-chevron-down text-slate-400"></i>
                             </div>
                             <div v-if="dropdowns.kebutuhan" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto" @click.stop>
-                                <div v-for="kebutuhan in localDropdowns.kebutuhan" :key="kebutuhan" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
-                                    <span @click="selectContact('kebutuhan', kebutuhan)" class="flex-1">{{ kebutuhan }}</span>
-                                    <button type="button" @click.stop="deleteContact(kebutuhan, 'kebutuhan')" class="text-red-600 hover:text-red-800 ml-2">
-                                        <i class="fas fa-trash text-xs"></i>
-                                    </button>
+                                <div v-for="c in defaultProfitCategories" :key="c" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                    <span @click="selectKategori(c)" class="flex-1">{{ c }}</span>
                                 </div>
-                                <div class="p-2 bg-slate-50 flex gap-2">
-                                    <input type="text" v-model="newContactName.kebutuhan" placeholder="+ Tambah baru..." class="flex-1 p-2 text-sm border border-slate-200 rounded-lg" @keypress.enter.prevent="addContact('kebutuhan')">
-                                    <button type="button" @click="addContact('kebutuhan')" class="px-3 bg-blue-700 text-white rounded-lg hover:bg-green-700">
-                                        <i class="fas fa-plus text-xs"></i>
+                                <div v-for="c in customCategories" :key="c" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                    <span @click="selectKategori(c)" class="flex-1">{{ c }}</span>
+                                    <button type="button" @click.stop="deleteKategori(c)" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>
+                                </div>
+                                <div class="p-3 bg-slate-50 border-t border-slate-100">
+                                    <p class="text-xs font-bold text-slate-500 uppercase mb-2">Tambah Kebutuhan Baru</p>
+                                    <input type="text" v-model="newKategoriName" placeholder="Nama Kebutuhan (mis. Toko A)" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                                    
+                                    <div class="flex items-center justify-between mb-3 text-sm">
+                                        <span class="text-slate-600 font-medium">Tipe Harga</span>
+                                        <button type="button" @click="isCustomPriceMode = !isCustomPriceMode" class="text-blue-600 hover:text-blue-800 font-bold text-xs">
+                                            {{ isCustomPriceMode ? 'Pilih dari Default' : '+ Buat Tipe Harga Baru' }}
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="flex gap-2 mb-3" v-if="!isCustomPriceMode">
+                                        <select v-model="newKategoriType" class="flex-1 w-full p-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                            <option value="">-- Pilih Tipe Harga Dasar --</option>
+                                            <option v-if="!deletedDefaultPriceTypes.includes('harga_inti')" value="harga_inti">Harga Inti</option>
+                                            <option v-if="!deletedDefaultPriceTypes.includes('harga_grosir')" value="harga_grosir">Harga Grosir</option>
+                                            <option v-if="!deletedDefaultPriceTypes.includes('harga_ecer')" value="harga_ecer">Harga Ecer</option>
+                                            <option v-for="(v, k) in customPriceTypesMap" :key="k" :value="k">{{ v.name }}</option>
+                                        </select>
+                                        <button v-if="newKategoriType && (customPriceTypesMap[newKategoriType] || ['harga_inti', 'harga_grosir', 'harga_ecer'].includes(newKategoriType))" type="button" @click="deletePriceType(newKategoriType)" class="px-3 bg-red-100 text-red-600 rounded-xl hover:bg-red-200 transition" title="Hapus Tipe Harga" style="min-width: 44px;">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <div v-else class="mb-4 p-3 bg-white border border-blue-200 rounded-xl shadow-sm">
+                                        <div class="mb-3">
+                                            <label class="text-xs text-slate-500 block mb-1">Nama Tipe Harga Baru</label>
+                                            <input type="text" v-model="newCustomPriceTypeName" placeholder="mis. Harga Khusus Agen" class="w-full p-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-slate-500 block mb-2">Harga per Dus (Exc PPN)</p>
+                                            <div class="max-h-48 overflow-y-auto pr-1 grid grid-cols-1 gap-2">
+                                                <div v-for="b in Object.keys(prices)" :key="b" class="flex items-center gap-2">
+                                                    <span class="text-xs font-medium text-slate-700 truncate w-1/2 p-1.5 bg-slate-50 rounded" :title="b">{{ b }}</span>
+                                                    <div class="relative w-1/2">
+                                                        <span class="absolute left-2 top-1 text-xs text-slate-400">Rp</span>
+                                                        <input type="number" v-model="newCustomPriceTypePrices[b]" placeholder="0" class="w-full py-1 pl-6 pr-2 text-xs border border-slate-200 rounded focus:ring-1 focus:ring-blue-500 outline-none">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="button" @click="addKategori()" class="w-full px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold shadow-md shadow-blue-200 transition">
+                                        {{ isCustomPriceMode ? 'Simpan Kebutuhan & Harga Baru' : 'Tambah Kebutuhan' }}
                                     </button>
                                 </div>
                             </div>
