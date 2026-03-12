@@ -45,30 +45,35 @@ const resetFilter = () => {
 };
 
 // Pricing Config
-const hargaPerLokasi = {
-    'Lantai 4 IPMS': 20000,
-    'Lantai 4 DAPEN': 20000,
-    'Lantai 3 MGIU': 20000,
-    'Lantai 2 INTENS': 20000,
-    'Lantai 2 IBP': 20000,
-    'WBI': 20000,
-    'Palasari IPMS produksi': 20000,
-    'Palasari INTI Produksi': 19000,
-    'Palasari ME Produksi': 19000,
-    'Lantai 10': 19000,
-    'Lantai 9': 19000,
-    'Lantai 1 Lobby': 19000,
-    'ME': 19000,
-    'GEDUNG GKL': 19000,
-    'SEJATI': 19000,
-    'DOKUMEN': 19000,
-    'GUDANG': 19000,
-    'Lantai 3 MBIP': 9910
+const defaultProfitCategories = ['Koperasi INTI', 'Corporate Secretary', 'Grosir'];
+const customCategories = ref([]);
+const categoryPriceTypes = ref({});
+
+const customGalonItems = ref({});
+
+onMounted(() => {
+    try {
+        customCategories.value = JSON.parse(localStorage.getItem('customProfitCategories') || '[]');
+        categoryPriceTypes.value = JSON.parse(localStorage.getItem('categoryPriceTypes') || '{}');
+        customGalonItems.value = JSON.parse(localStorage.getItem('customGalonItems') || '{}');
+    } catch (e) {}
+    document.addEventListener('click', closeAllDropdowns);
+});
+
+const profitPrices = {
+    'Koperasi INTI': { 'Air Galon 19Lt': 19000 },
+    'Corporate Secretary': { 'Air Galon 19Lt': 19000 },
+    'Grosir': { 'Air Galon 19Lt': 19000 }
 };
 
-const availableLocations = computed(() => {
-    return Object.keys(hargaPerLokasi);
-});
+const hargaInti = { 'Air Galon 19Lt': 19000 };
+const hargaGrosir = { 'Air Galon 19Lt': 19000 };
+const hargaEcer = { 'Air Galon 19Lt': 20000 };
+
+const customPricesLessThan5 = hargaEcer;
+const customPricesMoreThan5 = hargaGrosir;
+
+const availableProducts = computed(() => ['Air Galon 19Lt', ...Object.keys(customGalonItems.value)]);
 
 // Grouping by Month
 const groupedData = computed(() => {
@@ -119,12 +124,31 @@ const form = useForm({
 });
 
 const calculatedPrice = computed(() => {
-    const lokasi = form.kebutuhan_peruntukan;
+    const barang = form.deskripsi_barang;
     const satuan = parseInt(form.satuan_galon) || 0;
+    const kategori = form.kebutuhan_peruntukan;
     
-    if (lokasi && satuan > 0) {
-        const hrg = hargaPerLokasi[lokasi] || 20000;
-        const hargaExc = hrg * satuan;
+    if (barang && satuan > 0) {
+        let basePrice = 19000;
+        
+        if (customGalonItems.value[barang]) {
+            basePrice = customGalonItems.value[barang].harga;
+        } else if (profitPrices[kategori] && profitPrices[kategori][barang]) {
+            basePrice = profitPrices[kategori][barang];
+        } else if (customCategories.value.includes(kategori)) {
+            const priceType = categoryPriceTypes.value[kategori];
+            if (priceType === 'harga_inti') {
+                basePrice = hargaInti[barang] || 0;
+            } else if (priceType === 'harga_grosir') {
+                basePrice = hargaGrosir[barang] || 0;
+            } else if (priceType === 'harga_ecer') {
+                basePrice = hargaEcer[barang] || 0;
+            } else {
+                basePrice = satuan < 5 ? (customPricesLessThan5[barang] || 0) : (customPricesMoreThan5[barang] || 0);
+            }
+        }
+        
+        const hargaExc = basePrice * satuan;
         const ppn = Math.round(hargaExc * 0.11);
         const totalInc = hargaExc + ppn;
         return { hargaExc, ppn, totalInc };
@@ -132,7 +156,7 @@ const calculatedPrice = computed(() => {
     return { hargaExc: 0, ppn: 0, totalInc: 0 };
 });
 
-const defaultContactDropdowns = { pengirim: false, penerima: false };
+const defaultContactDropdowns = { pengirim: false, penerima: false, kategori: false, barang: false };
 const dropdowns = ref({ ...defaultContactDropdowns });
 const localDropdowns = ref({
     pengirim: [...(props.pengirimList || [])],
@@ -140,6 +164,9 @@ const localDropdowns = ref({
 });
 
 const newContactName = ref({ pengirim: '', penerima: '' });
+const newKategoriName = ref('');
+const newKategoriType = ref('');
+const newBarang = ref({ nama: '', harga: '' });
 
 const toggleDrop = (type) => {
     const currentState = dropdowns.value[type];
@@ -148,8 +175,44 @@ const toggleDrop = (type) => {
 };
 
 const selectContact = (type, val) => {
-    form[`nama_${type}`] = val;
+    if (type === 'barang') {
+        form.deskripsi_barang = val;
+    } else {
+        form[`nama_${type}`] = val;
+    }
     dropdowns.value[type] = false;
+};
+
+const selectKategori = (val) => {
+    form.kebutuhan_peruntukan = val;
+    dropdowns.value.kategori = false;
+};
+
+const addKategori = () => {
+    const nama = newKategoriName.value.trim();
+    const pType = newKategoriType.value;
+    
+    if (!nama || !pType) return alert('Isi nama & tipe harga!');
+    if (customCategories.value.includes(nama) || defaultProfitCategories.includes(nama)) return alert('Sudah ada!');
+    
+    customCategories.value.push(nama);
+    categoryPriceTypes.value[nama] = pType;
+    localStorage.setItem('customProfitCategories', JSON.stringify(customCategories.value));
+    localStorage.setItem('categoryPriceTypes', JSON.stringify(categoryPriceTypes.value));
+    
+    selectKategori(nama);
+    newKategoriName.value = '';
+    newKategoriType.value = '';
+};
+
+const deleteKategori = (kat) => {
+    if (confirm(`Hapus ${kat}?`)) {
+        customCategories.value = customCategories.value.filter(c => c !== kat);
+        delete categoryPriceTypes.value[kat];
+        localStorage.setItem('customProfitCategories', JSON.stringify(customCategories.value));
+        localStorage.setItem('categoryPriceTypes', JSON.stringify(categoryPriceTypes.value));
+        if (form.kebutuhan_peruntukan === kat) form.kebutuhan_peruntukan = '';
+    }
 };
 
 const addContact = async (type) => {
@@ -235,7 +298,6 @@ const closeAllDropdowns = (e) => {
         dropdowns.value = { ...defaultContactDropdowns };
     }
 };
-onMounted(() => document.addEventListener('click', closeAllDropdowns));
 onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
 </script>
 
@@ -279,7 +341,7 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                 <h3 class="text-lg font-bold text-slate-800">🔧 Filter Lanjutan</h3>
                 <div class="flex flex-wrap gap-3">
                     <select v-model="filterKategori" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-orange-500 outline-none text-sm font-bold shadow-sm">
-                        <option value="">Semua Lokasi</option>
+                        <option value="">Semua Kebutuhan & Peruntukan</option>
                         <option v-for="loc in availableLocations" :key="loc" :value="loc">{{ loc }}</option>
                     </select>
                     <select v-model="filterBarang" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-orange-500 outline-none text-sm font-bold shadow-sm">
@@ -336,7 +398,7 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                                         <th class="p-5">TANGGAL</th>
                                         <th class="p-5">NAMA PENGIRIM</th>
                                         <th class="p-5">NAMA PENERIMA</th>
-                                        <th class="p-5">Customer</th>
+                                        <th class="p-5">KEBUTUHAN & PERUNTUKAN</th>
                                         <th class="p-5">DESKRIPSI BARANG</th>
                                         <th class="p-5 text-center">SATUAN (GALON)</th>
                                         <th class="p-5">Harga Exc PPN</th>
@@ -440,19 +502,59 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                             <p class="text-red-500 text-xs mt-1" v-if="form.errors.nama_penerima">{{ form.errors.nama_penerima }}</p>
                         </div>
 
-                        <!-- Customer Kategori -->
-                        <div>
-                            <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Customer / Lokasi</label>
-                            <select v-model="form.kebutuhan_peruntukan" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
-                                <option value="">Pilih Lokasi</option>
-                                <option v-for="loc in availableLocations" :key="loc" :value="loc">{{ loc }}</option>
-                            </select>
+                        <!-- Kebutuhan & Peruntukan -->
+                        <div class="relative">
+                            <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                            <div @click.stop="toggleDrop('kategori')" :class="['w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center', !form.kebutuhan_peruntukan ? 'text-slate-400' : 'text-slate-900']">
+                                <span>{{ form.kebutuhan_peruntukan || 'Pilih Kebutuhan & Peruntukan' }}</span>
+                                <i class="fas fa-chevron-down text-slate-400"></i>
+                            </div>
+                            <div v-if="dropdowns.kategori" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto" @click.stop>
+                                <div v-for="c in defaultProfitCategories" :key="c" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                    <span @click="selectKategori(c)" class="flex-1">{{ c }}</span>
+                                </div>
+                                <div v-for="c in customCategories" :key="c" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                    <span @click="selectKategori(c)" class="flex-1">{{ c }}</span>
+                                    <button type="button" @click.stop="deleteKategori(c)" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>
+                                </div>
+                                <div class="p-2 bg-slate-50">
+                                    <input type="text" v-model="newKategoriName" placeholder="+ Tambah baru..." class="w-full p-2 text-sm border border-slate-200 rounded-lg mb-2">
+                                    <select v-model="newKategoriType" class="w-full p-2 text-sm border border-slate-200 rounded-lg mb-2">
+                                        <option value="">Pilih Tipe Harga</option>
+                                        <option value="harga_inti">Harga Inti</option>
+                                        <option value="harga_grosir">Harga Grosir</option>
+                                        <option value="harga_ecer">Harga Ecer</option>
+                                    </select>
+                                    <button type="button" @click="addKategori()" class="w-full px-3 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">
+                                        <i class="fas fa-plus text-xs mr-1"></i> Tambah
+                                    </button>
+                                </div>
+                            </div>
                             <p class="text-red-500 text-xs mt-1" v-if="form.errors.kebutuhan_peruntukan">{{ form.errors.kebutuhan_peruntukan }}</p>
                         </div>
                         
-                        <div class="col-span-1 md:col-span-2">
+                        <div class="col-span-1 md:col-span-2 relative">
                             <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Deskripsi Barang</label>
-                            <input type="text" v-model="form.deskripsi_barang" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                            <div @click.stop="toggleDrop('barang')" :class="['w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center', !form.deskripsi_barang ? 'text-slate-400' : 'text-slate-900']">
+                                <span>{{ form.deskripsi_barang || 'Pilih Barang' }}</span>
+                                <i class="fas fa-chevron-down text-slate-400"></i>
+                            </div>
+                            <div v-if="dropdowns.barang" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto" @click.stop>
+                                <div class="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100" @click="selectContact('barang', 'Air Galon 19Lt')">
+                                    Air Galon 19Lt
+                                </div>
+                                <div v-for="b in Object.keys(customGalonItems)" :key="b" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                    <span @click="selectContact('barang', b)" class="flex-1">{{ b }}</span>
+                                    <button type="button" @click.stop="deleteBarang(b)" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>
+                                </div>
+                                <div class="p-2 bg-slate-50 border-t border-slate-100">
+                                    <input type="text" v-model="newBarang.nama" placeholder="+ Nama Barang baru..." class="w-full p-2 text-sm border border-slate-200 rounded-lg mb-2">
+                                    <input type="number" v-model="newBarang.harga" placeholder="Harga Dasar Exc PPN" class="w-full p-2 text-sm border border-slate-200 rounded-lg mb-2">
+                                    <button type="button" @click="addBarang()" class="w-full px-3 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">
+                                        <i class="fas fa-plus text-xs mr-1"></i> Tambah Barang
+                                    </button>
+                                </div>
+                            </div>
                             <p class="text-red-500 text-xs mt-1" v-if="form.errors.deskripsi_barang">{{ form.errors.deskripsi_barang }}</p>
                         </div>
                         

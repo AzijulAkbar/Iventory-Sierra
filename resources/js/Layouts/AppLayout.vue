@@ -13,6 +13,11 @@ const isKemasanKeluarSubmenuOpen = ref(
     page.url.startsWith('/kemasan-keluar') || page.url.startsWith('/hpp-calculator')
 );
 
+const windowWidth = ref(window.innerWidth);
+window.addEventListener('resize', () => {
+    windowWidth.value = window.innerWidth;
+});
+
 const form = useForm({});
 
 const toggleSidebar = () => {
@@ -141,10 +146,10 @@ const confirmLogout = () => {
 
             <div class="p-4 lg:p-10 max-w-[1600px] mx-auto fade-in w-full">
                 <!-- Global Flash Messages -->
-                <div v-if="$page.props.flash.success" class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative">
+                <div v-if="$page.props.flash?.success" class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative">
                     <span class="block sm:inline">{{ $page.props.flash.success }}</span>
                 </div>
-                <div v-if="$page.props.flash.error" class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
+                <div v-if="$page.props.flash?.error" class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
                     <span class="block sm:inline">{{ $page.props.flash.error }}</span>
                 </div>
                 

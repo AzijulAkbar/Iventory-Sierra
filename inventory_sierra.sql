@@ -80,7 +80,7 @@ CREATE TABLE `cache_locks` (
 CREATE TABLE `contacts` (
   `id` bigint UNSIGNED NOT NULL,
   `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `type` enum('pengirim','penerima','customer','kebutuhan') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` enum('pengirim','penerima','Kebutuhan & Peruntukan','kebutuhan') COLLATE utf8mb4_unicode_ci NOT NULL,
   `category` enum('masuk','keluar','galon_masuk','galon_keluar') COLLATE utf8mb4_unicode_ci NOT NULL,
   `price_type` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -99,9 +99,9 @@ INSERT INTO `contacts` (`id`, `name`, `type`, `category`, `price_type`, `created
 (12, 'Indra', 'pengirim', 'keluar', NULL, '2026-01-26 01:36:15', '2026-01-26 01:36:15'),
 (13, 'Geusan', 'pengirim', 'keluar', NULL, '2026-01-26 01:36:15', '2026-01-26 01:36:15'),
 (17, 'Yulli', 'penerima', 'keluar', NULL, '2026-01-26 06:04:51', '2026-01-26 06:04:51'),
-(19, 'Kantor PT.INTI Moch.Toha', 'customer', 'masuk', NULL, '2026-01-29 23:17:37', '2026-01-29 23:17:37'),
+(19, 'Kantor PT.INTI Moch.Toha', 'Kebutuhan & Peruntukan', 'masuk', NULL, '2026-01-29 23:17:37', '2026-01-29 23:17:37'),
 (22, 'pp', 'pengirim', 'masuk', NULL, '2026-03-09 20:26:54', '2026-03-09 20:26:54'),
-(23, 'ws', 'customer', 'masuk', NULL, '2026-03-09 20:26:58', '2026-03-09 20:26:58'),
+(23, 'ws', 'Kebutuhan & Peruntukan', 'masuk', NULL, '2026-03-09 20:26:58', '2026-03-09 20:26:58'),
 (24, 'rt', 'penerima', 'masuk', NULL, '2026-03-09 20:27:02', '2026-03-09 20:27:02');
 
 -- --------------------------------------------------------
@@ -859,7 +859,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (8, '2026_01_22_050246_create_galon_keluar_table', 4),
 (9, '2026_01_26_042451_create_contacts_table', 5),
 (10, '2026_01_26_083337_add_category_to_contacts_table', 6),
-(11, '2026_01_30_060338_add_customer_to_contacts_type_enum', 7),
+(11, '2026_01_30_060338_add_Kebutuhan & Peruntukan_to_contacts_type_enum', 7),
 (12, '2026_01_30_064348_update_contacts_enum_for_galon', 8),
 (13, '2026_01_30_065313_add_price_type_to_contacts', 9);
 

@@ -125,15 +125,15 @@ class InventoryController extends Controller
         $years = KemasanMasuk::selectRaw('YEAR(tanggal) as year')->distinct()->orderBy('year', 'desc')->pluck('year');
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'masuk')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'masuk')->pluck('name');
-        $customerList = \App\Models\Contact::where('type', 'customer')->where('category', 'masuk')->pluck('name');
+        $kebutuhanList = \App\Models\Contact::where('type', 'customer')->where('category', 'masuk')->pluck('name');
         
         $dropdownOptions = [
             'nama_pengirim' => $pengirimList,
             'nama_penerima' => $penerimaList,
-            'kebutuhan_peruntukan' => $customerList
+            'kebutuhan_peruntukan' => $kebutuhanList
         ];
         
-        return Inertia::render('Inventory/KemasanMasuk', compact('data', 'pengirimList', 'penerimaList', 'customerList', 'years', 'year', 'dropdownOptions'));
+        return Inertia::render('Inventory/KemasanMasuk', compact('data', 'pengirimList', 'penerimaList', 'kebutuhanList', 'years', 'year', 'dropdownOptions'));
     }
 
     public function storeKemasanMasuk(KemasanMasukRequest $request)
@@ -657,7 +657,7 @@ class InventoryController extends Controller
         try {
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
-                'type' => 'required|in:pengirim,penerima,customer,kebutuhan',
+                'type' => 'required|in:pengirim,penerima,Kebutuhan & Peruntukan,kebutuhan',
                 'category' => 'required|in:masuk,keluar,galon_masuk,galon_keluar',
                 'price_type' => 'nullable|string'
             ]);

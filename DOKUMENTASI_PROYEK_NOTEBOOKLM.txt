@@ -82,7 +82,7 @@ TABEL 4: KEMASAN_KELUAR
   * tanggal (Date)
   * nama_pengirim (String)
   * nama_penerima (String)
-  * kebutuhan_peruntukan (String) - Customer/tujuan
+  * kebutuhan_peruntukan (String) - Kebutuhan & Peruntukan/tujuan
   * deskripsi_barang (String)
   * isi_pcs (Integer)
   * satuan_dus (Integer)
@@ -123,11 +123,11 @@ TABEL 6: GALON_KELUAR
   * timestamps
 
 TABEL 7: CONTACTS
-- Menyimpan data kontak (pengirim, penerima, customer)
+- Menyimpan data kontak (pengirim, penerima, Kebutuhan & Peruntukan)
 - Fields:
   * id (Primary Key)
   * name (String)
-  * type (Enum: pengirim, penerima, customer, kebutuhan)
+  * type (Enum: pengirim, penerima, Kebutuhan & Peruntukan, kebutuhan)
   * category (Enum: masuk, keluar, galon_masuk, galon_keluar)
   * price_type (String, nullable)
   * timestamps
@@ -182,7 +182,7 @@ FITUR UTAMA APLIKASI
      * Classic botol 1500ml - Rp 28.500/dus
    - Auto-calculate PPN 11%
    - Filter tahun dan pagination
-   - Dropdown dinamis untuk pengirim, penerima, customer
+   - Dropdown dinamis untuk pengirim, penerima, Kebutuhan & Peruntukan
 
 5. KEMASAN KELUAR (Penjualan/Distribusi)
    - Input data penjualan/distribusi
@@ -244,7 +244,7 @@ FITUR UTAMA APLIKASI
 9. DROPDOWN MANAGEMENT
    - Tambah/hapus opsi dropdown secara dinamis
    - API endpoint untuk manajemen dropdown
-   - Kategori: pengirim, penerima, customer, kebutuhan
+   - Kategori: pengirim, penerima, Kebutuhan & Peruntukan, kebutuhan
 
 
 ROUTING STRUKTUR
@@ -730,7 +730,7 @@ CATATAN PENTING
 1. Sistem ini khusus untuk manajemen inventori air minum kemasan Sierra
 2. Harga sudah termasuk PPN 11%
 3. Sistem membedakan transaksi profit dan non-profit
-4. Pricing otomatis berdasarkan kategori customer dan lokasi
+4. Pricing otomatis berdasarkan kategori Kebutuhan & Peruntukan dan lokasi
 5. Database default menggunakan SQLite untuk kemudahan deployment
 6. Semua transaksi tercatat dengan timestamp
 7. Support filter tahun dan pencarian advanced

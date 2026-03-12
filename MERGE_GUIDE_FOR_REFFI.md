@@ -90,7 +90,7 @@ public function storeContact(Request $request)
     try {
         $validated = $request->validate([
             'name' => 'required|string',
-            'type' => 'required|in:pengirim,penerima,customer,kebutuhan',
+            'type' => 'required|in:pengirim,penerima,Kebutuhan & Peruntukan,kebutuhan',
             'category' => 'required|in:masuk,keluar,galon_masuk,galon_keluar',
             'price_type' => 'nullable|string'
         ]);
@@ -145,7 +145,7 @@ public function storeContact(Request $request)
     try {
         $validated = $request->validate([
             'name' => 'required|string',
-            'type' => 'required|in:pengirim,penerima,customer,kebutuhan',
+            'type' => 'required|in:pengirim,penerima,Kebutuhan & Peruntukan,kebutuhan',
             'category' => 'required|in:masuk,keluar,galon_masuk,galon_keluar',
             'price_type' => 'nullable|string'
         ]);

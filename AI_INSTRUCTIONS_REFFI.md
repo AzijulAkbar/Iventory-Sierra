@@ -166,7 +166,7 @@ Setelah merge, pastikan:
 
 2. **Contact Model** harus ada fields:
    - name (string)
-   - type (enum: pengirim, penerima, customer, kebutuhan)
+   - type (enum: pengirim, penerima, Kebutuhan & Peruntukan, kebutuhan)
    - category (enum: masuk, keluar, galon_masuk, galon_keluar)
    - price_type (string, nullable)
 

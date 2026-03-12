@@ -39,8 +39,8 @@ const togglePassword = () => {
                     <p class="text-gray-500">Sierra Inventory System</p>
                 </div>
                 
-                <div v-if="$page.props.errors.email" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
-                    <p class="text-sm">{{ $page.props.errors.email }}</p>
+                <div v-if="form.errors.email" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
+                    <p class="text-sm">{{ form.errors.email }}</p>
                 </div>
                 
                 <form @submit.prevent="submit" class="space-y-5">

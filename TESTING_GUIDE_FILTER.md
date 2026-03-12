@@ -24,7 +24,7 @@
 - [ ] Search universal berfungsi:
   - [ ] Cari nama pengirim
   - [ ] Cari nama penerima
-  - [ ] Cari customer
+  - [ ] Cari Kebutuhan & Peruntukan
   - [ ] Cari barang
   - [ ] Cari tanggal
 - [ ] Tombol "Reset Filter" berfungsi

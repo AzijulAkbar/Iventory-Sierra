@@ -21,9 +21,9 @@ const props = defineProps({
     totalMasuk: Number,
     totalKeluar: Number,
     overallBalance: Number,
-    recentTransactions: Array,
-    monthlyStats: Array,
-    allData: Array
+    recentTransactions: [Array, Object],
+    monthlyStats: [Array, Object],
+    allData: [Array, Object]
 });
 
 const page = usePage();

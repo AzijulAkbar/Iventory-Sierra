@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement("ALTER TABLE contacts MODIFY COLUMN type ENUM('pengirim', 'penerima', 'customer') NOT NULL");
+        DB::statement("ALTER TABLE contacts MODIFY COLUMN type ENUM('pengirim', 'penerima', 'Kebutuhan & Peruntukan') NOT NULL");
     }
 
     /**

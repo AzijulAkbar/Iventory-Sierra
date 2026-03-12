@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('contacts', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('type'); // pengirim, penerima, customer, kebutuhan
+            $table->string('type'); // pengirim, penerima, Kebutuhan & Peruntukan, kebutuhan
             $table->string('category'); // masuk, keluar, galon_masuk, galon_keluar
             $table->string('price_type')->nullable();
             $table->timestamps();
