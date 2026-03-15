@@ -18,6 +18,11 @@ window.addEventListener('resize', () => {
     windowWidth.value = window.innerWidth;
 });
 
+const isScrolled = ref(false);
+const handleScroll = (e) => {
+    isScrolled.value = e.target.scrollTop > 20;
+};
+
 const form = useForm({});
 
 const toggleSidebar = () => {
@@ -125,22 +130,29 @@ const confirmLogout = () => {
         <div v-show="isMobileOverlayVisible" @click="toggleSidebar" class="fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
 
         <!-- Main Area -->
-        <main class="flex-1 w-full min-w-0 flex flex-col h-screen overflow-y-auto">
-            <!-- Topbar -->
-            <header class="bg-white border-b border-slate-200 p-4 sticky top-0 z-30 flex justify-between items-center">
+        <main class="flex-1 w-full min-w-0 flex flex-col h-screen overflow-y-auto bg-slate-50/30" @scroll="handleScroll">
+            <!-- Topbar (Glassmorphism & Shrinking Header) -->
+            <header :class="[
+                'sticky top-0 z-40 flex justify-between items-center transition-all duration-300',
+                isScrolled ? 'bg-white/80 backdrop-blur-md border-b border-slate-200/50 shadow-sm py-2 px-4 lg:px-10' : 'bg-transparent py-4 px-4 lg:px-10'
+            ]">
                 <div class="flex items-center gap-4">
-                    <button @click="toggleSidebar" class="lg:hidden text-slate-600 p-2 hover:bg-slate-100 rounded-lg">
+                    <button @click="toggleSidebar" class="lg:hidden text-slate-600 p-2 hover:bg-slate-100/50 rounded-lg backdrop-blur-sm">
                         <i class="fas fa-bars text-xl"></i>
                     </button>
                 </div>
                 <div class="flex items-center gap-4" v-if="user">
-                    <div class="text-right hidden sm:block">
-                        <p class="text-xs font-bold">{{ user?.name }}</p>
-                        <p class="text-[10px] text-slate-500">Inventory Officer</p>
-                    </div>
-                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-200">
-                        {{ user?.name ? user.name.substring(0, 1).toUpperCase() : 'U' }}
-                    </div>
+                    <Link href="/account" class="flex items-center gap-4 group cursor-pointer hover:bg-slate-50 p-1 lg:p-2 rounded-xl transition-all">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition-colors">{{ user?.name }}</p>
+                            <p class="text-[10px] uppercase tracking-wider font-bold mt-0.5 " :class="user?.role === 'superadmin' ? 'text-indigo-500' : 'text-slate-400'">
+                                {{ user?.role === 'superadmin' ? 'Super Administrator' : 'Administrator Biasa' }}
+                            </p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-blue-600 group-hover:bg-indigo-600 transition-colors flex items-center justify-center text-white font-bold shadow-md shadow-blue-200">
+                            {{ user?.name ? user.name.substring(0, 1).toUpperCase() : 'U' }}
+                        </div>
+                    </Link>
                 </div>
             </header>
 

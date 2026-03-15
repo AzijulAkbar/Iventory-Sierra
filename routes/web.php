@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
@@ -57,4 +58,14 @@ Route::middleware(['auth'])->group(function () {
     // API untuk contacts
     Route::post('/api/contacts', [InventoryController::class, 'storeContact'])->name('api.contacts.store');
     Route::delete('/api/contacts/{name}/{type}/{category}', [InventoryController::class, 'deleteContact'])->name('api.contacts.delete');
+
+    // Account Management (Profile & Admin Users)
+    Route::get('/account', [AccountController::class, 'index'])->name('account.index');
+    
+    // Protected Account Management Routes (Superadmin only)
+    Route::middleware(['superadmin'])->group(function () {
+        Route::post('/account', [AccountController::class, 'store'])->name('account.store');
+        Route::put('/account/{id}', [AccountController::class, 'update'])->name('account.update');
+        Route::delete('/account/{id}', [AccountController::class, 'destroy'])->name('account.destroy');
+    });
 });
