@@ -5,6 +5,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\ProductController;
 
 Route::get('/', function () {
     return redirect('/login');
@@ -61,6 +62,14 @@ Route::middleware(['auth'])->group(function () {
 
     // Account Management (Profile & Admin Users)
     Route::get('/account', [AccountController::class, 'index'])->name('account.index');
+    
+    // Product Management (Settings)
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('/products/categories', [ProductController::class, 'addCategory'])->name('products.categories.add');
+    Route::delete('/products/categories/{name}', [ProductController::class, 'deleteCategory'])->name('products.categories.delete');
     
     // Protected Account Management Routes (Superadmin only)
     Route::middleware(['superadmin'])->group(function () {

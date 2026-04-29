@@ -109,7 +109,7 @@ const toggleMonth = (month) => {
 };
 
 const getMonthTotal = (items) => items.reduce((sum, item) => sum + parseFloat(item.harga_inc_ppn || 0), 0);
-const formatRupiah = (val) => 'Rp ' + (val || 0).toLocaleString('id-ID');
+const formatRupiah = (val) => 'Rp. ' + (val || 0).toLocaleString('id-ID');
 const formatDate = (dateString) => {
     if(!dateString) return '';
     const date = new Date(dateString);
@@ -424,7 +424,7 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
         <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 mb-6">
             <div class="flex-1 relative">
                 <form @submit.prevent="applyFilters" class="w-full relative">
-                    <input type="text" v-model="searchStr" placeholder="Ketik untuk mencari... (pengirim, penerima, kebutuhan, barang, tanggal)" class="w-full px-4 lg:px-6 py-4 pl-12 lg:pl-14 text-sm lg:text-base border-2 border-blue-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50/50 shadow-lg transition font-medium">
+                    <input type="text" v-model="searchStr" placeholder="Ketik untuk mencari... (pengirim, penerima, customer, barang, tanggal)" class="w-full px-4 lg:px-6 py-4 pl-12 lg:pl-14 text-sm lg:text-base border-2 border-blue-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50/50 shadow-lg transition font-medium">
                     <i class="fas fa-search absolute left-4 lg:left-5 top-1/2 transform -translate-y-1/2 text-blue-500 text-base lg:text-lg"></i>
                     <button v-if="searchStr" @click.prevent="clearSearch" type="button" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-blue-400 hover:text-blue-600 text-lg">
                         <i class="fas fa-times-circle"></i>
@@ -446,7 +446,7 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                 <h3 class="text-lg font-bold text-slate-800">🔧 Filter Lanjutan</h3>
                 <div class="flex flex-wrap gap-3">
                     <select v-model="filterKategori" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold shadow-sm">
-                        <option value="">Semua Kebutuhan & Peruntukan</option>
+                        <option value="">Semua Customer</option>
                         <option v-for="loc in availableLocations" :key="loc" :value="loc">{{ loc }}</option>
                     </select>
                     <select v-model="filterBarang" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold shadow-sm">
@@ -503,7 +503,7 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                                         <th class="p-5">TANGGAL</th>
                                         <th class="p-5">NAMA PENGIRIM</th>
                                         <th class="p-5">NAMA PENERIMA</th>
-                                        <th class="p-5">KEBUTUHAN & PERUNTUKAN</th>
+                                        <th class="p-5">CUSTOMER</th>
                                         <th class="p-5">DESKRIPSI BARANG</th>
                                         <th class="p-5 text-center">SATUAN (Galon)</th>
                                         <th class="p-5">Harga</th>
@@ -607,11 +607,11 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                             <p class="text-red-500 text-xs mt-1" v-if="form.errors.nama_penerima">{{ form.errors.nama_penerima }}</p>
                         </div>
 
-                        <!-- Kebutuhan & Peruntukan -->
+                        <!-- Customer -->
                         <div class="relative">
-                            <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                            <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Customer</label>
                             <div @click.stop="toggleDrop('kategori')" :class="['w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center', !form.kebutuhan_peruntukan ? 'text-slate-400' : 'text-slate-900']">
-                                <span>{{ form.kebutuhan_peruntukan || 'Pilih Kebutuhan & Peruntukan' }}</span>
+                                <span>{{ form.kebutuhan_peruntukan || 'Pilih Customer' }}</span>
                                 <i class="fas fa-chevron-down text-slate-400"></i>
                             </div>
                             <div v-if="dropdowns.kategori" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto" @click.stop>
@@ -623,8 +623,8 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                                     <button type="button" @click.stop="deleteKategori(c)" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>
                                 </div>
                                 <div class="p-3 bg-slate-50 border-t border-slate-100">
-                                    <p class="text-xs font-bold text-slate-500 uppercase mb-2">Tambah Kebutuhan Baru</p>
-                                    <input type="text" v-model="newKategoriName" placeholder="Nama Kebutuhan (mis. Toko A)" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <p class="text-xs font-bold text-slate-500 uppercase mb-2">Tambah Customer Baru</p>
+                                    <input type="text" v-model="newKategoriName" placeholder="Nama Customer (mis. Toko A)" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
                                     
                                     <div class="flex items-center justify-between mb-3 text-sm">
                                         <span class="text-slate-600 font-medium">Tipe Harga</span>
@@ -666,7 +666,7 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                                     </div>
                                     
                                     <button type="button" @click="addKategori()" class="w-full px-4 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition shadow-sm">
-                                        Simpan Kebutuhan
+                                        {{ isCustomPriceMode ? 'Simpan Customer & Harga Baru' : 'Tambah Customer' }}
                                     </button>
                                 </div>
                             </div>

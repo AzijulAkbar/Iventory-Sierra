@@ -113,9 +113,12 @@ const confirmLogout = () => {
                     <i class="fas fa-truck w-6 group-hover:text-orange-400"></i> Galon Keluar
                 </Link>
 
-                <p class="px-8 text-[10px] font-bold text-slate-500 uppercase mt-6 mb-2 tracking-widest">Manajemen Aset</p>
+                <p class="px-8 text-[10px] font-bold text-slate-500 uppercase mt-6 mb-2 tracking-widest">Manajemen Aset & Master</p>
                 <Link href="/asset-galon" :class="['nav-link flex items-center px-8 py-4 group', { 'active': $page.url.startsWith('/asset-galon') }]">
                     <i class="fas fa-boxes-stacked w-6 group-hover:text-blue-400"></i> Asset Galon
+                </Link>
+                <Link href="/products" :class="['nav-link flex items-center px-8 py-4 group', { 'active': $page.url.startsWith('/products') }]">
+                    <i class="fas fa-tags w-6 group-hover:text-indigo-400"></i> Master Harga Produk
                 </Link>
                 
                 <div class="mt-6 border-t border-slate-800 pt-6">

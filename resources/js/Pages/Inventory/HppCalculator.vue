@@ -3,13 +3,9 @@ import { ref, computed } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
 
-const hppData = {
-    'Classic Cup 220ml': 14807,
-    'Botol compact 220ml': 13784,
-    'Botol premium 350ml': 29099,
-    'Classic botol 600ml': 28073,
-    'Classic botol 1500ml': 28500
-};
+const props = defineProps({
+    products: Array
+});
 
 const form = ref({
     barang: '',
@@ -23,7 +19,8 @@ const calculated = computed(() => {
     const hargaJual = parseInt(form.value.hargaJual) || 0;
     
     if (barang && dus > 0 && hargaJual > 0) {
-        const hppPerDus = hppData[barang] || 0;
+        const product = props.products.find(p => p.nama_produk === barang);
+        const hppPerDus = product ? parseFloat(product.harga_sierra) : 0;
         const ppnPerDus = Math.round(hppPerDus * 0.11);
         const hppPlusPpn = hppPerDus + ppnPerDus;
         const totalHpp = hppPerDus * dus;
@@ -55,7 +52,7 @@ const calculated = computed(() => {
     };
 });
 
-const formatRupiah = (val) => 'Rp ' + Math.floor(val || 0).toLocaleString('id-ID');
+const formatRupiah = (val) => 'Rp. ' + Math.floor(val || 0).toLocaleString('id-ID');
 </script>
 
 <template>

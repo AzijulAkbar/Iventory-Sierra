@@ -34,7 +34,7 @@ const currentDate = ref('Loading...');
 let clockInterval = null;
 
 const formatRupiah = (value) => {
-    return 'Rp ' + Math.floor(value || 0).toLocaleString('id-ID');
+    return 'Rp. ' + Math.floor(value || 0).toLocaleString('id-ID');
 };
 
 const formatDate = (dateString) => {

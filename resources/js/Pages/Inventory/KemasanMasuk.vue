@@ -12,7 +12,8 @@ const props = defineProps({
     kebutuhanList: Array,
     years: Array,
     year: [String, Number],
-    dropdownOptions: Object
+    dropdownOptions: Object,
+    products: Array
 });
 
 const defaultProfitCategories = ['Rumah Tangga', 'Warkop', 'Toko', 'Grosir', 'Kantor', 'Pabrik'];
@@ -102,23 +103,7 @@ const form = useForm({
     harga_inc_ppn: 0
 });
 
-// Price & Pcs Config
-const defaultPrices = {
-    'Classic Cup 220ml': 14807,
-    'Botol compact 220ml': 13784,
-    'Botol premium 350ml': 29099,
-    'Classic botol 600ml': 28073,
-    'Classic botol 1500ml': 28500
-};
-
-const defaultIsiPcsConfig = {
-    'Classic Cup 220ml': 48,
-    'Botol compact 220ml': 24,
-    'Botol premium 350ml': 24,
-    'Classic botol 600ml': 24,
-    'Classic botol 1500ml': 12
-};
-
+// The custom kemasan items are kept for backward compatibility if user added them
 const customKemasanItems = ref({});
 const categoryPriceTypes = ref({});
 const customCategories = ref([]);
@@ -136,8 +121,24 @@ onMounted(() => {
     document.addEventListener('click', closeAllDropdowns);
 });
 
-const prices = computed(() => ({ ...defaultPrices, ...Object.fromEntries(Object.entries(customKemasanItems.value).map(([k, v]) => [k, v.harga])) }));
-const isiPcsConfig = computed(() => ({ ...defaultIsiPcsConfig, ...Object.fromEntries(Object.entries(customKemasanItems.value).map(([k, v]) => [k, v.isi_pcs])) }));
+const defaultPrices = computed(() => {
+    let prices = {};
+    props.products.forEach(p => {
+        prices[p.nama_produk] = parseFloat(p.harga_sierra);
+    });
+    return prices;
+});
+
+const defaultIsiPcsConfig = computed(() => {
+    let config = {};
+    props.products.forEach(p => {
+        config[p.nama_produk] = parseInt(p.isi_pcs);
+    });
+    return config;
+});
+
+const prices = computed(() => ({ ...defaultPrices.value, ...Object.fromEntries(Object.entries(customKemasanItems.value).map(([k, v]) => [k, v.harga])) }));
+const isiPcsConfig = computed(() => ({ ...defaultIsiPcsConfig.value, ...Object.fromEntries(Object.entries(customKemasanItems.value).map(([k, v]) => [k, v.isi_pcs])) }));
 
 const calculatedPrices = computed(() => {
     const reqForm = form;
@@ -276,7 +277,7 @@ const addKategori = () => {
         pType = typeKey;
         
         const pricesToSave = {};
-        for(const prod of Object.keys(defaultPrices)) {
+        for(const prod of Object.keys(defaultPrices.value)) {
             pricesToSave[prod] = parseFloat(newCustomPriceTypePrices.value[prod]) || 0;
         }
         for(const prod of Object.keys(customKemasanItems.value)) {
@@ -344,7 +345,7 @@ const addBarang = () => {
     const hrg = parseFloat(newBarang.value.harga);
     
     if (!nm || isNaN(isi) || isNaN(hrg)) return alert('Harap isi Nama Barang, Isi Pcs, dan Harga valid!');
-    if (defaultPrices[nm] || customKemasanItems.value[nm]) return alert('Barang sudah ada!');
+    if (defaultPrices.value[nm] || customKemasanItems.value[nm]) return alert('Barang sudah ada!');
     
     customKemasanItems.value[nm] = { isi_pcs: isi, harga: hrg };
     localStorage.setItem('customKemasanItems', JSON.stringify(customKemasanItems.value));
@@ -427,7 +428,7 @@ const destroyItem = (id) => {
 };
 
 const formatRupiah = (val) => {
-    return 'Rp ' + (val || 0).toLocaleString('id-ID');
+    return 'Rp. ' + (val || 0).toLocaleString('id-ID');
 };
 
 const formatDate = (dateString) => {
@@ -457,7 +458,7 @@ const formatDate = (dateString) => {
             <!-- Search Bar -->
             <div class="flex-1 relative">
                 <form @submit.prevent="applyFilters" class="w-full relative">
-                    <input type="text" v-model="searchStr" placeholder="Ketik untuk mencari... (pengirim, penerima, kebutuhan, barang, tanggal)" class="w-full px-4 lg:px-6 py-4 pl-12 lg:pl-14 text-sm lg:text-base border-2 border-blue-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50/50 shadow-lg transition font-medium">
+                    <input type="text" v-model="searchStr" placeholder="Ketik untuk mencari... (pengirim, penerima, customer, barang, tanggal)" class="w-full px-4 lg:px-6 py-4 pl-12 lg:pl-14 text-sm lg:text-base border-2 border-blue-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-blue-50/50 shadow-lg transition font-medium">
                     <i class="fas fa-search absolute left-4 lg:left-5 top-1/2 transform -translate-y-1/2 text-blue-500 text-base lg:text-lg"></i>
                     <button v-if="searchStr" @click.prevent="clearSearch" type="button" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-blue-400 hover:text-blue-600 text-lg">
                         <i class="fas fa-times-circle"></i>
@@ -480,16 +481,12 @@ const formatDate = (dateString) => {
                 <h3 class="text-lg font-bold text-slate-800">🔧 Filter Lanjutan</h3>
                 <div class="flex flex-wrap gap-3">
                     <select v-model="filterKategori" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold shadow-sm">
-                        <option value="">Semua Kebutuhan & Peruntukan</option>
+                        <option value="">Semua Customer</option>
                         <option v-for="c in kebutuhanList" :key="c" :value="c">{{ c }}</option>
                     </select>
                     <select v-model="filterBarang" class="px-4 py-3 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold shadow-sm">
                         <option value="">Semua Barang</option>
-                        <option value="Classic Cup 220ml">Classic Cup 220ml</option>
-                        <option value="Botol compact 220ml">Botol compact 220ml</option>
-                        <option value="Botol premium 350ml">Botol premium 350ml</option>
-                        <option value="Classic botol 600ml">Classic botol 600ml</option>
-                        <option value="Classic botol 1500ml">Classic botol 1500ml</option>
+                        <option v-for="p in products" :key="p.id" :value="p.nama_produk">{{ p.nama_produk }}</option>
                     </select>
                     <div class="flex items-center gap-2">
                         <label class="text-sm font-semibold text-slate-600">Tahun:</label>
@@ -543,7 +540,7 @@ const formatDate = (dateString) => {
                                         <th class="p-5">TANGGAL</th>
                                         <th class="p-5">NAMA PENGIRIM</th>
                                         <th class="p-5">NAMA PENERIMA</th>
-                                        <th class="p-5">KEBUTUHAN & PERUNTUKAN</th>
+                                        <th class="p-5">CUSTOMER</th>
                                         <th class="p-5">DESKRIPSI BARANG</th>
                                         <th class="p-5 text-center">ISI (Pcs)</th>
                                         <th class="p-5 text-center">SATUAN (DUS)</th>
@@ -657,11 +654,11 @@ const formatDate = (dateString) => {
                             <p class="text-red-500 text-xs mt-1" v-if="form.errors.nama_penerima">{{ form.errors.nama_penerima }}</p>
                         </div>
 
-                        <!-- Kebutuhan & Peruntukan Dropdown -->
+                        <!-- Customer Dropdown -->
                         <div class="relative">
-                            <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Kebutuhan & Peruntukan</label>
+                            <label class="text-xs font-bold text-slate-600 uppercase mb-2 block">Customer</label>
                             <div @click.stop="toggleDrop('kebutuhan')" :class="['w-full p-3 border border-slate-200 rounded-xl bg-white cursor-pointer flex justify-between items-center', !form.kebutuhan_peruntukan ? 'text-slate-400' : 'text-slate-900']">
-                                <span>{{ form.kebutuhan_peruntukan || 'Pilih Kebutuhan & Peruntukan' }}</span>
+                                <span>{{ form.kebutuhan_peruntukan || 'Pilih Customer' }}</span>
                                 <i class="fas fa-chevron-down text-slate-400"></i>
                             </div>
                             <div v-if="dropdowns.kebutuhan" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto" @click.stop>
@@ -673,8 +670,8 @@ const formatDate = (dateString) => {
                                     <button type="button" @click.stop="deleteKategori(c)" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>
                                 </div>
                                 <div class="p-3 bg-slate-50 border-t border-slate-100">
-                                    <p class="text-xs font-bold text-slate-500 uppercase mb-2">Tambah Kebutuhan Baru</p>
-                                    <input type="text" v-model="newKategoriName" placeholder="Nama Kebutuhan (mis. Toko A)" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <p class="text-xs font-bold text-slate-500 uppercase mb-2">Tambah Customer Baru</p>
+                                    <input type="text" v-model="newKategoriName" placeholder="Nama Customer (mis. Toko A)" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
                                     
                                     <div class="flex items-center justify-between mb-3 text-sm">
                                         <span class="text-slate-600 font-medium">Tipe Harga</span>
@@ -716,7 +713,7 @@ const formatDate = (dateString) => {
                                     </div>
                                     
                                     <button type="button" @click="addKategori()" class="w-full px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold shadow-md shadow-blue-200 transition">
-                                        {{ isCustomPriceMode ? 'Simpan Kebutuhan & Harga Baru' : 'Tambah Kebutuhan' }}
+                                        {{ isCustomPriceMode ? 'Simpan Customer & Harga Baru' : 'Tambah Customer' }}
                                     </button>
                                 </div>
                             </div>

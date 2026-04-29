@@ -7,19 +7,12 @@ use App\Models\AssetGalon;
 use App\Models\KemasanMasuk;
 use App\Models\KemasanKeluar;
 use App\Models\DropdownOption;
+use App\Models\Product;
 use App\Http\Requests\KemasanMasukRequest;
 use Inertia\Inertia;
 
 class InventoryController extends Controller
 {
-    private $kemasanMasukPrices = [
-        'Classic Cup 220ml' => 14807,
-        'Botol compact 220ml' => 13784,
-        'Botol premium 350ml' => 29099,
-        'Classic botol 600ml' => 28073,
-        'Classic botol 1500ml' => 28500
-    ];
-
     public function assetGalon(Request $request)
     {
         $query = AssetGalon::query();
@@ -132,8 +125,9 @@ class InventoryController extends Controller
             'nama_penerima' => $penerimaList,
             'kebutuhan_peruntukan' => $kebutuhanList
         ];
+        $products = Product::all();
         
-        return Inertia::render('Inventory/KemasanMasuk', compact('data', 'pengirimList', 'penerimaList', 'kebutuhanList', 'years', 'year', 'dropdownOptions'));
+        return Inertia::render('Inventory/KemasanMasuk', compact('data', 'pengirimList', 'penerimaList', 'kebutuhanList', 'years', 'year', 'dropdownOptions', 'products'));
     }
 
     public function storeKemasanMasuk(KemasanMasukRequest $request)
@@ -280,8 +274,9 @@ class InventoryController extends Controller
         
         $pengirimList = \App\Models\Contact::where('type', 'pengirim')->where('category', 'keluar')->pluck('name');
         $penerimaList = \App\Models\Contact::where('type', 'penerima')->where('category', 'keluar')->pluck('name');
+        $products = Product::all();
         
-        return Inertia::render('Inventory/KemasanKeluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year', 'pengirimList', 'penerimaList'));
+        return Inertia::render('Inventory/KemasanKeluar', compact('data', 'totalProfit', 'totalNonProfit', 'years', 'year', 'pengirimList', 'penerimaList', 'products'));
     }
 
     public function kemasanKeluarStore(Request $request)
@@ -354,38 +349,31 @@ class InventoryController extends Controller
     {
         $nonProfitCategories = ['DKM Mesjid INTI', 'MBIP', 'ITERA', 'Kegiatan seminar kampus UKRI'];
         
-        $profitPrices = [
-            'Koperasi INTI' => [
-                'Classic Cup 220ml' => 16396,
-                'Botol compact 220ml' => 16216,
-                'Botol premium 350ml' => 32432,
-                'Classic botol 600ml' => 31532,
-                'Classic botol 1500ml' => 31982
-            ],
-            'Corporate Secretary' => [
-                'Botol compact 220ml' => 38000,
-                'Botol premium 350ml' => 38000,
-            ],
-            'Grosir' => [
-                'Botol compact 220ml' => 17117,
-                'Botol premium 350ml' => 32432,
-                'Classic botol 600ml' => 31500,
-            ]
-        ];
+        $product = Product::where('nama_produk', $barang)->first();
+        if (!$product) return null;
 
         $basePrice = 0;
         $isProfit = !in_array($kebutuhan, $nonProfitCategories);
 
         if ($isProfit) {
-            if (isset($profitPrices[$kebutuhan][$barang])) {
-                $basePrice = $profitPrices[$kebutuhan][$barang];
+            if ($kebutuhan === 'Koperasi INTI') {
+                $basePrice = $product->harga_inti;
+            } else if ($kebutuhan === 'Grosir') {
+                $basePrice = $product->harga_grosir;
+            } else if ($kebutuhan === 'Corporate Secretary') {
+                // Keep the hardcoded exception or fallback to grosir? The old code had exceptions.
+                $basePrice = $product->harga_grosir; // Use grosir as fallback
+                if ($barang === 'Botol compact 220ml' || $barang === 'Botol premium 350ml') {
+                    $basePrice = 38000;
+                }
             } else {
-                return null;
+                $basePrice = $satuan < 5 ? $product->harga_ecer : $product->harga_grosir;
             }
         } else {
-            $basePrice = $this->kemasanMasukPrices[$barang] ?? 0;
-            if ($basePrice === 0) return null;
+            $basePrice = $product->harga_sierra;
         }
+        
+        if ($basePrice === 0) return null;
 
         $totalExc = $basePrice * $satuan;
         $ppn = round($totalExc * 0.11);
@@ -690,6 +678,7 @@ class InventoryController extends Controller
 
     public function hppCalculator()
     {
-        return Inertia::render('Inventory/HppCalculator');
+        $products = Product::all();
+        return Inertia::render('Inventory/HppCalculator', compact('products'));
     }
 }
