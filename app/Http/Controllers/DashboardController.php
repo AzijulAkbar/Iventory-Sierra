@@ -15,15 +15,15 @@ class DashboardController extends Controller
     public function index()
     {
         // Kemasan Stats
-        $kemasanMasukTotal = KemasanMasuk::sum('harga_inc_ppn');
-        $kemasanKeluarTotal = KemasanKeluar::sum('harga_inc_ppn');
-        $kemasanProfit = KemasanKeluar::where('is_profit', true)->sum('harga_inc_ppn');
-        $kemasanNonProfit = KemasanKeluar::where('is_profit', false)->sum('harga_inc_ppn');
+        $kemasanMasukTotal = (float) KemasanMasuk::sum('harga_inc_ppn');
+        $kemasanKeluarTotal = (float) KemasanKeluar::sum('harga_inc_ppn');
+        $kemasanProfit = (float) KemasanKeluar::where('is_profit', true)->sum('harga_inc_ppn');
+        $kemasanNonProfit = (float) KemasanKeluar::where('is_profit', false)->sum('harga_inc_ppn');
         $kemasanBalance = $kemasanKeluarTotal - $kemasanMasukTotal;
         
         // Galon Stats
-        $galonMasukTotal = GalonMasuk::sum('harga_inc_ppn');
-        $galonKeluarTotal = GalonKeluar::sum('harga_inc_ppn');
+        $galonMasukTotal = (float) GalonMasuk::sum('harga_inc_ppn');
+        $galonKeluarTotal = (float) GalonKeluar::sum('harga_inc_ppn');
         $galonBalance = $galonKeluarTotal - $galonMasukTotal;
         
         // Galon Stats by Price (Latest Month with Data)

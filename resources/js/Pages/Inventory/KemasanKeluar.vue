@@ -26,7 +26,7 @@ const filterBarang = ref('');
 const applyFilters = () => {
     let query = {};
     if (searchStr.value) query.search = searchStr.value;
-    if (selectedYear.value !== 'all') query.year = selectedYear.value;
+    query.year = selectedYear.value;
     if (perPage.value !== '20') query.per_page = perPage.value;
     
     router.get('/kemasan-keluar', query, { preserveState: true, preserveScroll: true });
@@ -153,33 +153,46 @@ const calculatedPrices = computed(() => {
             basePrice = 0;
         } else if (nonProfitCategories.includes(kategori)) {
             basePrice = parseFloat(product.harga_sierra);
-        } else if (kategori === 'Koperasi INTI') {
-            basePrice = parseFloat(product.harga_inti);
-        } else if (kategori === 'Grosir') {
-            basePrice = parseFloat(product.harga_grosir);
-        } else if (kategori === 'Corporate Secretary') {
-            basePrice = parseFloat(product.harga_grosir);
-            if (barang === 'Botol compact 220ml' || barang === 'Botol premium 350ml') {
-                basePrice = 38000;
-            }
-        } else if (customCategories.value.includes(kategori)) {
-            const priceType = categoryPriceTypes.value[kategori];
-            if (priceType === 'harga_inti') {
-                basePrice = parseFloat(product.harga_inti);
-            } else if (priceType === 'harga_grosir') {
-                basePrice = parseFloat(product.harga_grosir);
-            } else if (priceType === 'harga_ecer') {
-                basePrice = parseFloat(product.harga_ecer);
-            } else if (priceType && priceType.startsWith('custom_')) {
-                if (customPriceTypesMap.value[priceType] && customPriceTypesMap.value[priceType].prices[barang]) {
-                    basePrice = customPriceTypesMap.value[priceType].prices[barang];
-                }
-            } else {
-                basePrice = satuan < 5 ? parseFloat(product.harga_ecer) : parseFloat(product.harga_grosir);
-            }
         } else {
-            basePrice = satuan < 5 ? parseFloat(product.harga_ecer) : parseFloat(product.harga_grosir);
+            const hargaJual = product.harga_jual || {};
+            const hInti = parseFloat(hargaJual['Harga Inti'] || 0);
+            const hGrosir = parseFloat(hargaJual['Harga Grosir'] || 0);
+            const hEcer = parseFloat(hargaJual['Harga Ecer'] || 0);
+
+            if (kategori === 'Koperasi INTI') {
+                basePrice = hInti;
+            } else if (kategori === 'Grosir') {
+                basePrice = hGrosir;
+            } else if (kategori === 'Corporate Secretary') {
+                basePrice = hGrosir;
+                if (barang === 'Botol compact 220ml' || barang === 'Botol premium 350ml') {
+                    basePrice = 38000;
+                }
+            } else if (customCategories.value.includes(kategori)) {
+                const priceType = categoryPriceTypes.value[kategori];
+                if (priceType === 'harga_inti') {
+                    basePrice = hInti;
+                } else if (priceType === 'harga_grosir') {
+                    basePrice = hGrosir;
+                } else if (priceType === 'harga_ecer') {
+                    basePrice = hEcer;
+                } else if (priceType && priceType.startsWith('custom_')) {
+                    if (customPriceTypesMap.value[priceType] && customPriceTypesMap.value[priceType].prices[barang]) {
+                        basePrice = customPriceTypesMap.value[priceType].prices[barang];
+                    }
+                } else if (hargaJual[kategori]) {
+                    basePrice = parseFloat(hargaJual[kategori]);
+                } else {
+                    basePrice = satuan < 5 ? hEcer : hGrosir;
+                }
+            } else if (hargaJual[kategori]) {
+                basePrice = parseFloat(hargaJual[kategori]);
+            } else {
+                basePrice = satuan < 5 ? hEcer : hGrosir;
+            }
         }
+        
+        basePrice = isNaN(basePrice) ? 0 : basePrice;
         
         const totalExc = Math.round(basePrice * satuan);
         const ppn = Math.round(totalExc * 0.11);
@@ -477,6 +490,9 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                 </form>
             </div>
             <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                <a :href="'/export/kemasan-keluar?year=' + selectedYear" target="_blank" class="w-full sm:w-auto text-center bg-teal-600 text-white px-4 lg:px-6 py-4 rounded-2xl font-bold hover:bg-teal-700 shadow-lg shadow-teal-100 transition text-sm whitespace-nowrap">
+                    <i class="fas fa-file-excel mr-2"></i> Download Excel
+                </a>
                 <button @click="openModalProfit" class="w-full sm:w-auto bg-green-600 text-white px-4 lg:px-6 py-4 rounded-2xl font-bold hover:bg-green-700 shadow-lg shadow-green-100 transition text-sm whitespace-nowrap">
                     <i class="fas fa-chart-line mr-2"></i> Input Profit
                 </button>
@@ -799,6 +815,13 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                                 <i class="fas fa-chevron-down text-slate-400"></i>
                             </div>
                             <div v-if="dropdowns.barang" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto" @click.stop>
+                                <div v-for="b in props.products" :key="b.nama_produk" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                    <span @click="selectBarang(b.nama_produk)" class="flex-1">{{ b.nama_produk }}</span>
+                                </div>
+                                <div v-for="(v, k) in customKemasanItems" :key="k" class="flex justify-between items-center p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
+                                    <span @click="selectBarang(k)" class="flex-1">{{ k }}</span>
+                                    <button type="button" @click.stop="deleteBarang(k)" class="text-red-600 hover:text-red-800 ml-2"><i class="fas fa-trash text-xs"></i></button>
+                                </div>
                                 <div class="p-2 bg-slate-50 border-t border-slate-100">
                                     <input type="text" v-model="newBarang.nama" placeholder="+ Nama Barang baru..." class="w-full p-2 text-sm border border-slate-200 rounded-lg mb-2">
                                     <div class="flex gap-2 mb-2">

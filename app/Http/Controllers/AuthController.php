@@ -20,7 +20,7 @@ class AuthController extends Controller
             'password' => 'required'
         ]);
 
-        $remember = $request->has('remember');
+        $remember = true; // Selalu simpan sesi login sesuai permintaan user
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();

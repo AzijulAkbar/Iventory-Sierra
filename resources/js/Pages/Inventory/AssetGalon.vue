@@ -20,7 +20,7 @@ const perPage = ref(new URLSearchParams(window.location.search).get('per_page') 
 const applyFilters = () => {
     let query = {};
     if (searchStr.value) query.search = searchStr.value;
-    if (selectedYear.value !== 'all') query.year = selectedYear.value;
+    query.year = selectedYear.value;
     if (perPage.value !== '20') query.per_page = perPage.value;
     
     router.get('/asset-galon', query, { preserveState: true, preserveScroll: true });

@@ -15,7 +15,7 @@ class ProductSeeder extends Seeder
         $products = [
             [
                 'nama_produk' => 'Classic Cup 220ml',
-                'harga_sierra' => 14807,
+                'harga_sierra' => 24000,
                 'harga_jual' => [
                     'Harga Inti' => 16396,
                     'Harga Grosir' => 17117,
@@ -26,7 +26,7 @@ class ProductSeeder extends Seeder
             ],
             [
                 'nama_produk' => 'Botol compact 220ml',
-                'harga_sierra' => 13784,
+                'harga_sierra' => 24000,
                 'harga_jual' => [
                     'Harga Inti' => 16216,
                     'Harga Grosir' => 17117,
@@ -37,7 +37,7 @@ class ProductSeeder extends Seeder
             ],
             [
                 'nama_produk' => 'Botol premium 350ml',
-                'harga_sierra' => 29099,
+                'harga_sierra' => 45000,
                 'harga_jual' => [
                     'Harga Inti' => 32432,
                     'Harga Grosir' => 32432,
@@ -48,7 +48,7 @@ class ProductSeeder extends Seeder
             ],
             [
                 'nama_produk' => 'Classic botol 600ml',
-                'harga_sierra' => 28073,
+                'harga_sierra' => 44000,
                 'harga_jual' => [
                     'Harga Inti' => 31532,
                     'Harga Grosir' => 31532,
@@ -59,7 +59,7 @@ class ProductSeeder extends Seeder
             ],
             [
                 'nama_produk' => 'Classic botol 1500ml',
-                'harga_sierra' => 28500,
+                'harga_sierra' => 46000,
                 'harga_jual' => [
                     'Harga Inti' => 31982,
                     'Harga Grosir' => 31982,

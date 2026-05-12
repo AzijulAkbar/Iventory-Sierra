@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GalonKeluar extends Model
 {
+    use SoftDeletes;
     protected $table = 'galon_keluar';
     
     protected $fillable = [

@@ -356,24 +356,28 @@ class InventoryController extends Controller
         $isProfit = !in_array($kebutuhan, $nonProfitCategories);
 
         if ($isProfit) {
-            if ($kebutuhan === 'Koperasi INTI') {
-                $basePrice = $product->harga_inti;
-            } else if ($kebutuhan === 'Grosir') {
-                $basePrice = $product->harga_grosir;
+            $hargaJual = $product->harga_jual ?? [];
+            if ($kebutuhan === 'Koperasi INTI' || $kebutuhan === 'Harga Inti') {
+                $basePrice = $hargaJual['Harga Inti'] ?? 0;
+            } else if ($kebutuhan === 'Grosir' || $kebutuhan === 'Harga Grosir') {
+                $basePrice = $hargaJual['Harga Grosir'] ?? 0;
             } else if ($kebutuhan === 'Corporate Secretary') {
-                // Keep the hardcoded exception or fallback to grosir? The old code had exceptions.
-                $basePrice = $product->harga_grosir; // Use grosir as fallback
+                $basePrice = $hargaJual['Harga Grosir'] ?? 0;
                 if ($barang === 'Botol compact 220ml' || $barang === 'Botol premium 350ml') {
                     $basePrice = 38000;
                 }
             } else {
-                $basePrice = $satuan < 5 ? $product->harga_ecer : $product->harga_grosir;
+                if (isset($hargaJual[$kebutuhan])) {
+                    $basePrice = $hargaJual[$kebutuhan];
+                } else {
+                    $basePrice = $satuan < 5 ? ($hargaJual['Harga Ecer'] ?? 0) : ($hargaJual['Harga Grosir'] ?? 0);
+                }
             }
         } else {
             $basePrice = $product->harga_sierra;
         }
         
-        if ($basePrice === 0) return null;
+        if ($basePrice == 0) return null;
 
         $totalExc = $basePrice * $satuan;
         $ppn = round($totalExc * 0.11);

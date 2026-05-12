@@ -121,6 +121,11 @@ const confirmLogout = () => {
                     <i class="fas fa-tags w-6 group-hover:text-indigo-400"></i> Master Harga Produk
                 </Link>
                 
+                <p class="px-8 text-[10px] font-bold text-slate-500 uppercase mt-6 mb-2 tracking-widest">Sistem</p>
+                <Link href="/recycle-bin" :class="['nav-link flex items-center px-8 py-4 group', { 'active': $page.url.startsWith('/recycle-bin') }]">
+                    <i class="fas fa-trash-alt w-6 group-hover:text-red-400"></i> Recycle Bin
+                </Link>
+                
                 <div class="mt-6 border-t border-slate-800 pt-6">
                     <button @click="confirmLogout" class="nav-link flex items-center px-8 py-4 group w-full text-left hover:text-red-400">
                         <i class="fas fa-sign-out-alt w-6 group-hover:text-red-400"></i> Logout

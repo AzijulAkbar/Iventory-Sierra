@@ -20,6 +20,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware(['auth'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    
+    // Recycle Bin
+    Route::get('/recycle-bin', [\App\Http\Controllers\TrashController::class, 'index'])->name('trash.index');
+    Route::post('/recycle-bin/restore', [\App\Http\Controllers\TrashController::class, 'restoreBulk'])->name('trash.restore');
+    Route::post('/recycle-bin/force-delete', [\App\Http\Controllers\TrashController::class, 'forceDeleteBulk'])->name('trash.force-delete');
+    Route::post('/recycle-bin/empty', [\App\Http\Controllers\TrashController::class, 'emptyTrash'])->name('trash.empty');
 
     // Inventory Routes
     Route::get('/asset-galon', [InventoryController::class, 'assetGalon'])->name('asset-galon');
@@ -59,6 +65,13 @@ Route::middleware(['auth'])->group(function () {
     // API untuk contacts
     Route::post('/api/contacts', [InventoryController::class, 'storeContact'])->name('api.contacts.store');
     Route::delete('/api/contacts/{name}/{type}/{category}', [InventoryController::class, 'deleteContact'])->name('api.contacts.delete');
+
+    // Excel Exports
+    Route::get('/export/all', [\App\Http\Controllers\ExportController::class, 'exportAll'])->name('export.all');
+    Route::get('/export/kemasan-masuk', [\App\Http\Controllers\ExportController::class, 'exportKemasanMasuk'])->name('export.kemasan-masuk');
+    Route::get('/export/kemasan-keluar', [\App\Http\Controllers\ExportController::class, 'exportKemasanKeluar'])->name('export.kemasan-keluar');
+    Route::get('/export/galon-masuk', [\App\Http\Controllers\ExportController::class, 'exportGalonMasuk'])->name('export.galon-masuk');
+    Route::get('/export/galon-keluar', [\App\Http\Controllers\ExportController::class, 'exportGalonKeluar'])->name('export.galon-keluar');
 
     // Account Management (Profile & Admin Users)
     Route::get('/account', [AccountController::class, 'index'])->name('account.index');

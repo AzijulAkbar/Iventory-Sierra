@@ -62,7 +62,7 @@ const filterBarang = ref('');
 const applyFilters = () => {
     let query = {};
     if (searchStr.value) query.search = searchStr.value;
-    if (selectedYear.value !== 'all') query.year = selectedYear.value;
+    query.year = selectedYear.value;
     if (perPage.value !== '20') query.per_page = perPage.value;
     
     router.get('/galon-masuk', query, { preserveState: true, preserveScroll: true });
@@ -433,9 +433,12 @@ onUnmounted(() => document.removeEventListener('click', closeAllDropdowns));
                 </form>
             </div>
             
-            <div class="w-full lg:w-auto">
-                <button @click="openModal" class="w-full bg-blue-600 text-white px-4 lg:px-6 py-4 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition text-sm whitespace-nowrap">
-                    <i class="fas fa-plus mr-2"></i>Input Masuk
+            <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                <a :href="'/export/galon-masuk?year=' + selectedYear" target="_blank" class="w-full sm:w-auto text-center bg-green-600 text-white px-4 lg:px-6 py-4 rounded-2xl font-bold hover:bg-green-700 shadow-lg shadow-green-200 transition text-sm whitespace-nowrap">
+                    <i class="fas fa-file-excel mr-2"></i> Download Excel
+                </a>
+                <button @click="openModal" class="w-full sm:w-auto bg-blue-600 text-white px-4 lg:px-6 py-4 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition text-sm whitespace-nowrap">
+                    <i class="fas fa-plus mr-2"></i> Input Masuk
                 </button>
             </div>
         </div>

@@ -235,7 +235,10 @@ onBeforeUnmount(() => {
                 <h2 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Selamat Datang, {{ user?.name }}</h2>
                 <p class="text-slate-500 italic text-sm">Sistem Inventory Management Air Sierra</p>
             </div>
-            <div class="flex flex-row items-center gap-4">
+            <div class="flex flex-row items-center gap-4 flex-wrap justify-end">
+                <a href="/export/all?year=all" target="_blank" class="px-4 py-2 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 shadow-sm transition text-sm flex items-center">
+                    <i class="fas fa-file-excel mr-2"></i> Download Semua
+                </a>
                 <select v-model="selectedMonth" @change="filterByMonth" class="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold bg-white shadow-sm">
                     <option value="">Semua Bulan</option>
                     <option v-for="month in availableMonths" :key="month" :value="month">{{ month }}</option>
